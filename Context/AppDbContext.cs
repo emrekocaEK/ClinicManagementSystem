@@ -1,0 +1,44 @@
+﻿using ClinicManagement.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClinicManagement.Context
+{
+    public class AppDbContext : DbContext
+    {
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        {
+
+        }
+
+        //tabloları veritabanına ekleyebiliyoruz. include the tables on the database 
+        public DbSet<Animal> Animals { get; set; }
+        public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<Breed> Breeds { get; set; }
+        public DbSet<Clinic> Clinics { get; set; }
+        public DbSet<Profession> Professions { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Service> Services { get; set; }
+        public DbSet<Species> Species { get; set; }
+        public DbSet<SystemRecord> SystemRecords { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<VaccinationRecord> VaccinationRecords { get; set; }
+        public DbSet<Veterinarian> Veterinarians { get; set; }
+        public DbSet<VeterinarianAvailability> VeterinarianAvailabilities { get; set; }
+        public DbSet<VeterinarianService> VeterinarianServices { get; set; }
+
+        // bu tablolar arasındaki kısıtlamaları yazmayı unutma.
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // tablolara şart ekleyebiliyoruz. we can including restricts to tables 
+            base.OnModelCreating(modelBuilder);
+            //project request action oluşursa request silinemez kural
+
+            //modelBuilder.Entity<Project_Request_Action>()
+            //    .HasOne(x => x.request)
+            //    .WithMany()
+            //    .HasForeignKey(x => x.request_id)
+            //    .OnDelete(DeleteBehavior.Restrict);
+        }
+
+    }
+}

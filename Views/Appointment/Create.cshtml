@@ -1,0 +1,391 @@
+﻿@using ClinicManagement.ViewModels.Appointment
+@model CreateAppointmentViewModel
+
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="appointment-page"
+     id="appointmentWizard"
+     data-veterinarian-url="@Url.Action("GetVeterinariansByService", "Appointment")">
+
+    <form asp-controller="Appointment"
+          asp-action="Create"
+          method="post"
+          id="appointmentForm">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="CurrentStep"
+               type="hidden"
+               id="CurrentStep" />
+
+        <div class="appointment-wizard">
+
+            <!-- BAŞLIK -->
+            <div class="wizard-header">
+
+                <span class="wizard-eyebrow">
+                    VETERİNER KLİNİĞİ
+                </span>
+
+                <h1>Randevu Oluştur</h1>
+
+                <p>
+                    Birkaç adımda hayvanınız için uygun randevuyu oluşturun.
+                </p>
+
+            </div>
+
+
+            <!-- PROGRESS -->
+            <div class="wizard-progress">
+
+                <div class="wizard-progress-track">
+                    <div class="wizard-progress-fill"
+                         id="progressFill">
+                    </div>
+                </div>
+
+                <div class="wizard-step-labels">
+                    <span class="wizard-step-label active"
+                          data-step-label="0">
+                        Hayvan
+                    </span>
+
+                    <span class="wizard-step-label"
+                          data-step-label="1">
+                        Hizmet
+                    </span>
+
+                    <span class="wizard-step-label"
+                          data-step-label="2">
+                        Veteriner ve Saat
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- VALIDATION -->
+            <div asp-validation-summary="ModelOnly"
+                 class="wizard-validation">
+            </div>
+
+            <!-- SUCCESS -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="wizard-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+
+            <!-- =========================
+                 STEP 1: ANIMAL
+            ========================== -->
+
+            <section class="wizard-step" data-step="0">
+
+                <div class="wizard-section-heading">
+                    <span class="wizard-number">01</span>
+
+                    <div>
+                        <h2>Hangi hayvan için randevu alıyorsunuz?</h2>
+                        <p>Kayıtlı hayvanlarınızdan birini seçin.</p>
+                    </div>
+                </div>
+
+
+                @if (Model.Animals.Any())
+                {
+                    <div class="selection-grid animal-grid">
+
+                        @foreach (var animal in Model.Animals)
+                        {
+                            <div class="selection-item">
+
+                                <input asp-for="AnimalId"
+                                       type="radio"
+                                       value="@animal.Id"
+                                       id="animal-@animal.Id"
+                                       class="choice-radio" />
+
+                                <label for="animal-@animal.Id"
+                                       class="choice-card animal-card">
+
+                                    <div class="choice-card-icon">
+                                        <span>🐾</span>
+                                    </div>
+
+                                    <div class="choice-card-content">
+                                        <h3>@animal.Name</h3>
+
+                                        <p>Kayıtlı hayvanınız</p>
+                                    </div>
+
+                                    <span class="choice-check">
+                                        ✓
+                                    </span>
+
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="wizard-empty">
+                        <h3>Henüz kayıtlı hayvanınız yok.</h3>
+
+                        <p>
+                            Randevu oluşturabilmek için öncelikle
+                            bir hayvan kaydetmelisiniz.
+                        </p>
+
+                        <a asp-controller="Animal"
+                           asp-action="Create"
+                           class="wizard-primary-link">
+                            Hayvan Ekle
+                        </a>
+                    </div>
+                }
+
+                <span asp-validation-for="AnimalId"
+                      class="field-validation">
+                </span>
+
+
+                <div class="wizard-actions">
+                    <span></span>
+
+                    <button type="button"
+                            class="wizard-button wizard-next"
+                            data-next>
+                        Devam Et
+                        <span>→</span>
+                    </button>
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 STEP 2: SERVICE
+            ========================== -->
+
+            <section class="wizard-step"
+                     data-step="1"
+                     hidden>
+
+                <div class="wizard-section-heading">
+                    <span class="wizard-number">02</span>
+
+                    <div>
+                        <h2>Hangi hizmeti almak istiyorsunuz?</h2>
+                        <p>Size uygun hizmeti seçin.</p>
+                    </div>
+                </div>
+
+
+                @if (Model.Services.Any())
+                {
+                    <div class="selection-grid service-grid">
+
+                        @foreach (var service in Model.Services)
+                        {
+                            <div class="selection-item">
+
+                                <input asp-for="ServiceId"
+                                       type="radio"
+                                       value="@service.Id"
+                                       id="service-@service.Id"
+                                       class="choice-radio service-radio" />
+
+                                <label for="service-@service.Id"
+                                       class="choice-card service-card">
+
+                                    <div class="service-card-content">
+
+                                        <h3>@service.Name</h3>
+
+                                        <p>
+                                            @service.Description
+                                        </p>
+
+                                        <div class="service-details">
+                                            <span>
+                                                @service.Duration dakika
+                                            </span>
+
+                                            <strong>
+                                                @service.Price.ToString("N2") ₺
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+                                    <span class="choice-check">
+                                        ✓
+                                    </span>
+
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="wizard-empty">
+                        <h3>Şu anda aktif hizmet bulunmuyor.</h3>
+                        <p>Lütfen daha sonra tekrar deneyin.</p>
+                    </div>
+                }
+
+                <span asp-validation-for="ServiceId"
+                      class="field-validation">
+                </span>
+
+
+                <div class="wizard-actions">
+
+                    <button type="button"
+                            class="wizard-button wizard-back"
+                            data-prev>
+                        ← Geri
+                    </button>
+
+                    <button type="button"
+                            class="wizard-button wizard-next"
+                            data-next>
+                        Devam Et
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 STEP 3: VETERINARIAN
+            ========================== -->
+
+            <section class="wizard-step"
+                     data-step="2"
+                     hidden>
+
+                <div class="wizard-section-heading">
+                    <span class="wizard-number">03</span>
+
+                    <div>
+                        <h2>Veterinerinizi ve randevu zamanını seçin.</h2>
+                        <p>Seçtiğiniz hizmeti veren veterinerler aşağıda listelenir.</p>
+                    </div>
+                </div>
+
+
+                <h3 class="wizard-subtitle">Veteriner seçimi</h3>
+
+                <div class="selection-grid veterinarian-grid"
+                     id="veterinarianList">
+
+                    @if (Model.Veterinarians.Any())
+                    {
+                        @foreach (var veterinarian in Model.Veterinarians)
+                        {
+                            <div class="selection-item">
+
+                                <input asp-for="VeterinarianId"
+                                       type="radio"
+                                       value="@veterinarian.Id"
+                                       id="vet-@veterinarian.Id"
+                                       class="choice-radio" />
+
+                                <label for="vet-@veterinarian.Id"
+                                       class="choice-card veterinarian-card">
+
+                                    <div class="veterinarian-avatar">
+                                        <span>✦</span>
+                                    </div>
+
+                                    <div class="choice-card-content">
+
+                                        <h3>@veterinarian.FullName</h3>
+
+                                        <p>
+                                            @veterinarian.ProfessionName
+                                        </p>
+
+                                    </div>
+
+                                    <span class="choice-check">✓</span>
+
+                                </label>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="wizard-hint">
+                            Veterinerler hizmet seçiminizden sonra listelenecek.
+                        </p>
+                    }
+
+                </div>
+
+                <span asp-validation-for="VeterinarianId"
+                      class="field-validation">
+                </span>
+
+
+                <div class="wizard-date-area">
+
+                    <h3 class="wizard-subtitle">
+                        Randevu tarihi ve saati
+                    </h3>
+
+                    <p class="wizard-hint">
+                        Uygun bir tarih ve saat seçin.
+                    </p>
+
+                    <input asp-for="StartAt"
+                           type="datetime-local"
+                           class="wizard-date-input"
+                           id="StartAt" />
+
+                    <span asp-validation-for="StartAt"
+                          class="field-validation">
+                    </span>
+
+                </div>
+
+
+                <div class="wizard-actions">
+
+                    <button type="button"
+                            class="wizard-button wizard-back"
+                            data-prev>
+                        ← Geri
+                    </button>
+
+                    <button type="submit"
+                            class="wizard-button wizard-confirm">
+                        Randevuyu Onayla
+                        <span>✓</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </form>
+
+</div>

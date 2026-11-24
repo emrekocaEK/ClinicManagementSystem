@@ -1,0 +1,752 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<main class="home-page">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+
+        <div class="hero-orb hero-orb-blue"></div>
+        <div class="hero-orb hero-orb-purple"></div>
+
+        <div class="hero-container">
+
+            <!-- LEFT CONTENT -->
+            <div class="hero-content">
+
+                <div class="hero-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    <span>CARE THAT COMES FROM THE HEART</span>
+                </div>
+
+                <h1>
+                    Because every
+                    <span class="gradient-text">paw</span>
+                    deserves a
+                    <span class="gradient-text">little magic.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Your pet's health is our priority.
+                    Discover thoughtful veterinary care,
+                    trusted professionals and a healthier
+                    future for your little companion.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a asp-controller="Service"
+                       asp-action="Index"
+                       class="hero-primary-btn">
+
+                        Explore Services
+
+                        <span class="btn-arrow">↗</span>
+                    </a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Animal"
+                           asp-action="Index"
+                           class="hero-secondary-btn">
+                            My Animals
+                            <span>→</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Register"
+                           class="hero-secondary-btn">
+                            Get Started
+                            <span>→</span>
+                        </a>
+                    }
+
+                </div>
+
+                <div class="hero-note">
+
+                    <div class="hero-note-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3.5 5 6.2v5.2c0 4.2 2.9 7.6 7 9.1 4.1-1.5 7-4.9 7-9.1V6.2L12 3.5Z"
+                                  stroke="currentColor"
+                                  stroke-width="1.6"
+                                  stroke-linejoin="round" />
+                            <path d="m9 12 2 2 4-4"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round" />
+                        </svg>
+                    </div>
+
+                    <span>
+                        Thoughtful care for every little companion.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT VISUAL -->
+            <div class="hero-visual">
+
+                <div class="visual-glow"></div>
+
+                <div class="pet-art-card">
+
+                    <div class="art-card-top">
+                        <span class="art-status-dot"></span>
+                        <span>A little love, a lot of care</span>
+                    </div>
+
+                    <!-- ORIGINAL VECTOR PET ILLUSTRATION -->
+                    <svg class="pet-illustration"
+                         viewBox="0 0 520 460"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg"
+                         role="img"
+                         aria-label="Cute illustrated cat sitting">
+
+                        <defs>
+
+                            <linearGradient id="petFur"
+                                            x1="125" y1="100"
+                                            x2="370" y2="400"
+                                            gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#E6EEFC" />
+                                <stop offset="1" stop-color="#A8C3E9" />
+                            </linearGradient>
+
+                            <linearGradient id="petEar"
+                                            x1="190" y1="120"
+                                            x2="330" y2="220"
+                                            gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#A7B9E9" />
+                                <stop offset="1" stop-color="#6E85D2" />
+                            </linearGradient>
+
+                            <linearGradient id="petAccent"
+                                            x1="150" y1="330"
+                                            x2="360" y2="420"
+                                            gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#38D5F4" />
+                                <stop offset="1" stop-color="#6454F1" />
+                            </linearGradient>
+
+                            <filter id="petShadow"
+                                    x="60" y="70"
+                                    width="400" height="390"
+                                    filterUnits="userSpaceOnUse">
+                                <feGaussianBlur stdDeviation="12" />
+                            </filter>
+
+                        </defs>
+
+                        <!-- Background decorative circles -->
+
+                        <circle cx="260" cy="220" r="177"
+                                fill="#E7F0FC" />
+
+                        <circle cx="260" cy="220" r="145"
+                                fill="#F1F3FD" />
+
+                        <circle cx="375" cy="100" r="30"
+                                fill="#C9D5FA" opacity=".65" />
+
+                        <circle cx="120" cy="300" r="22"
+                                fill="#B9ECF9" opacity=".8" />
+
+                        <!-- Floating decorative stars -->
+
+                        <path d="M385 190v22m-11-11h22"
+                              stroke="#887AF3"
+                              stroke-width="5"
+                              stroke-linecap="round" />
+
+                        <path d="M115 165v15m-7.5-7.5h15"
+                              stroke="#49BFEF"
+                              stroke-width="4"
+                              stroke-linecap="round" />
+
+                        <!-- Pet shadow -->
+
+                        <ellipse cx="260" cy="401"
+                                 rx="116" ry="16"
+                                 fill="#738FC6"
+                                 opacity=".2"
+                                 filter="url(#petShadow)" />
+
+                        <!-- Tail -->
+
+                        <path d="M342 327
+                        C418 307 429 375 390 386
+                        C366 393 352 374 366 359"
+                              stroke="#A4BAE3"
+                              stroke-width="29"
+                              stroke-linecap="round" />
+
+                        <!-- Body -->
+
+                        <path d="M168 276
+                        C145 312 147 362 170 383
+                        C193 406 326 406 350 380
+                        C372 354 366 306 343 273
+                        C319 241 190 241 168 276Z"
+                              fill="url(#petFur)" />
+
+                        <!-- Belly -->
+
+                        <path d="M219 307
+                        C203 337 210 370 231 385
+                        C250 399 290 399 310 384
+                        C333 366 331 330 307 304
+                        C283 280 237 282 219 307Z"
+                              fill="#F5F8FD" />
+
+                        <!-- Ears -->
+
+                        <path d="M161 194
+                        L158 101
+                        C157 86 174 79 185 92
+                        L236 147Z"
+                              fill="url(#petFur)" />
+
+                        <path d="M355 194
+                        L359 101
+                        C360 86 343 79 332 92
+                        L281 147Z"
+                              fill="url(#petFur)" />
+
+                        <path d="M174 157
+                        L173 113
+                        L209 150Z"
+                              fill="#F0B9D2" />
+
+                        <path d="M344 157
+                        L345 113
+                        L309 150Z"
+                              fill="#F0B9D2" />
+
+                        <!-- Face -->
+
+                        <path d="M165 184
+                        C165 121 210 91 260 91
+                        C310 91 355 121 355 184
+                        C355 256 317 288 260 288
+                        C197 288 158 256 161 184Z"
+                              fill="url(#petFur)" />
+
+                        <!-- Face cheeks -->
+
+                        <ellipse cx="207" cy="221" rx="30" ry="22"
+                                 fill="#FFFFFF" opacity=".55" />
+
+                        <ellipse cx="313" cy="221" rx="30" ry="22"
+                                 fill="#FFFFFF" opacity=".55" />
+
+                        <!-- Eyes -->
+
+                        <ellipse cx="220" cy="189" rx="7" ry="10"
+                                 fill="#394B76" />
+
+                        <ellipse cx="300" cy="189" rx="7" ry="10"
+                                 fill="#394B76" />
+
+                        <circle cx="222" cy="185" r="2.5" fill="white" />
+                        <circle cx="302" cy="185" r="2.5" fill="white" />
+
+                        <!-- Nose and mouth -->
+
+                        <path d="M252 213
+                        Q260 204 268 213
+                        L260 222Z"
+                              fill="#D58DAE" />
+
+                        <path d="M260 222
+                        Q247 239 235 230
+                        M260 222
+                        Q273 239 285 230"
+                              stroke="#687FA8"
+                              stroke-width="2.5"
+                              stroke-linecap="round" />
+
+                        <!-- Whiskers -->
+
+                        <path d="M190 215 150 208
+                        M190 230 149 232
+                        M330 215 370 208
+                        M330 230 371 232"
+                              stroke="#879FCA"
+                              stroke-width="2.2"
+                              stroke-linecap="round" />
+
+                        <!-- Collar -->
+
+                        <path d="M183 281
+                        Q260 316 337 281
+                        L343 301
+                        Q260 341 177 301Z"
+                              fill="url(#petAccent)" />
+
+                        <circle cx="260" cy="320" r="12"
+                                fill="#F9C76D" />
+
+                        <circle cx="260" cy="320" r="5"
+                                fill="#FFF3D4" />
+
+                        <!-- Paws -->
+
+                        <ellipse cx="214" cy="380" rx="31" ry="13"
+                                 fill="#D6E2F5" />
+
+                        <ellipse cx="306" cy="380" rx="31" ry="13"
+                                 fill="#D6E2F5" />
+
+                    </svg>
+
+                    <!-- Floating card -->
+
+                    <div class="floating-care-card floating-care-top">
+
+                        <div class="floating-icon floating-icon-cyan">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 3v18M3 12h18"
+                                      stroke="currentColor"
+                                      stroke-width="2.5"
+                                      stroke-linecap="round" />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>Gentle care</strong>
+                            <small>Every step matters</small>
+                        </div>
+
+                    </div>
+
+                    <div class="floating-care-card floating-care-bottom">
+
+                        <div class="floating-icon floating-icon-purple">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 20s-8-4.5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6.5-8 11-8 11Z"
+                                      stroke="currentColor"
+                                      stroke-width="1.8"
+                                      stroke-linejoin="round" />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>Made with love</strong>
+                            <small>For every little paw</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="hero-bottom-decoration"></div>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+    <section class="features-section" id="features">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                YOUR PET'S WELLBEING
+            </span>
+
+            <h2>
+                Everything they need,
+                <span class="gradient-text">all in one place.</span>
+            </h2>
+
+            <p>
+                A thoughtful approach to pet healthcare.
+                Simple tools, meaningful care and a healthier tomorrow.
+            </p>
+
+        </div>
+
+
+        <div class="features-grid">
+
+            <!-- CARD 1 -->
+            <a class="feature-card feature-card-blue"
+               asp-controller="Animal"
+               asp-action="Index">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 13c-3.1 0-5.7 2.2-5.7 4.8
+                        0 1.6 1.3 2.6 2.9 2.2
+                        .9-.2 1.8-.7 2.8-.7s1.9.5 2.8.7
+                        c1.6.4 2.9-.6 2.9-2.2
+                        0-2.6-2.6-4.8-5.7-4.8Z"
+                              stroke="currentColor" stroke-width="1.6" />
+
+                        <ellipse cx="5.5" cy="10" rx="2" ry="3"
+                                 transform="rotate(-25 5.5 10)"
+                                 stroke="currentColor" stroke-width="1.6" />
+
+                        <ellipse cx="11" cy="5.5" rx="2" ry="3"
+                                 stroke="currentColor" stroke-width="1.6" />
+
+                        <ellipse cx="17" cy="6.5" rx="2" ry="3"
+                                 transform="rotate(20 17 6.5)"
+                                 stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                </div>
+
+                <span class="feature-tag">01 / PROFILES</span>
+
+                <h3>Every little companion</h3>
+
+                <p>
+                    Keep your pets' information organized.
+                    Their profiles, details and care history
+                    are always within reach.
+                </p>
+
+                <div class="feature-link">
+                    Explore pets <span>↗</span>
+                </div>
+
+                <div class="feature-decoration">01</div>
+
+            </a>
+
+
+            <!-- CARD 2 -->
+            <a class="feature-card feature-card-purple"
+               asp-controller="Appointment"
+               asp-action="Index">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="3.5" y="5" width="17" height="16"
+                              rx="3" stroke="currentColor" stroke-width="1.7" />
+
+                        <path d="M7.5 3v4M16.5 3v4M4 10h16"
+                              stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round" />
+
+                        <path d="m9 15 2 2 4-4"
+                              stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <span class="feature-tag">02 / APPOINTMENTS</span>
+
+                <h3>Care at the right time</h3>
+
+                <p>
+                    Find available veterinarians and choose
+                    a convenient time for your pet's next visit.
+                </p>
+
+                <div class="feature-link">
+                    View appointments <span>↗</span>
+                </div>
+
+                <div class="feature-decoration">02</div>
+
+            </a>
+
+
+            <!-- CARD 3 -->
+            <a class="feature-card feature-card-cyan"
+               asp-controller="Vaccination"
+               asp-action="Index">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3 5 6v5c0 4.2 2.9 7.6 7 9.2
+                        4.1-1.6 7-5 7-9.2V6l-7-3Z"
+                              stroke="currentColor"
+                              stroke-width="1.7"
+                              stroke-linejoin="round" />
+
+                        <path d="m9 12 2 2 4-4"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <span class="feature-tag">03 / HEALTH TRACKING</span>
+
+                <h3>A healthier tomorrow</h3>
+
+                <p>
+                    Follow vaccination records and upcoming
+                    doses. Stay informed about your pet's health.
+                </p>
+
+                <div class="feature-link">
+                    View health records <span>↗</span>
+                </div>
+
+                <div class="feature-decoration">03</div>
+
+            </a>
+
+
+            <!-- CARD 4 -->
+            <a class="feature-card feature-card-indigo"
+               asp-controller="Veterinarian"
+               asp-action="Index">
+
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="7" r="3.5"
+                                stroke="currentColor" stroke-width="1.7" />
+
+                        <path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"
+                              stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round" />
+
+                        <path d="M19 4v5M16.5 6.5h5"
+                              stroke="currentColor" stroke-width="1.7"
+                              stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <span class="feature-tag">04 / OUR TEAM</span>
+
+                <h3>People who care</h3>
+
+                <p>
+                    Meet our veterinary professionals,
+                    explore their specialties and discover
+                    the right care for your companion.
+                </p>
+
+                <div class="feature-link">
+                    Meet veterinarians <span>↗</span>
+                </div>
+
+                <div class="feature-decoration">04</div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROCESS SECTION -->
+    <section class="process-section">
+
+        <div class="process-container">
+
+            <div class="process-content">
+
+                <span class="section-eyebrow">
+                    SIMPLE BY DESIGN
+                </span>
+
+                <h2>
+                    A little care.
+                    <span class="gradient-text">A lot of peace of mind.</span>
+                </h2>
+
+                <p>
+                    Taking care of your pet should feel simple.
+                    We've designed a smooth experience
+                    to help you stay on top of their needs.
+                </p>
+
+                <div class="process-list">
+
+                    <div class="process-item">
+
+                        <div class="process-number">01</div>
+
+                        <div>
+                            <h4>Add your companion</h4>
+                            <p>
+                                Create a profile for your pet and keep their
+                                essential information organized.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="process-item">
+
+                        <div class="process-number">02</div>
+
+                        <div>
+                            <h4>Find the right care</h4>
+                            <p>
+                                Explore services, meet veterinarians
+                                and choose a suitable appointment.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="process-item">
+
+                        <div class="process-number">03</div>
+
+                        <div>
+                            <h4>Stay informed</h4>
+                            <p>
+                                Keep track of appointments and
+                                vaccination history.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <a asp-controller="Service"
+                   asp-action="Index"
+                   class="process-link">
+                    Discover our services <span>↗</span>
+                </a>
+
+            </div>
+
+
+            <!-- PROCESS VISUAL -->
+            <div class="process-visual">
+
+                <div class="process-glass-card">
+
+                    <div class="process-card-header">
+                        <span class="process-card-dot"></span>
+                        Your pet's care journey
+                    </div>
+
+                    <div class="journey-item">
+                        <div class="journey-icon journey-blue">
+                            <span>♡</span>
+                        </div>
+                        <div>
+                            <strong>Pet profile</strong>
+                            <small>Your companion's little world</small>
+                        </div>
+                        <span class="journey-check">✓</span>
+                    </div>
+
+                    <div class="journey-connector"></div>
+
+                    <div class="journey-item">
+                        <div class="journey-icon journey-purple">
+                            <span>▦</span>
+                        </div>
+                        <div>
+                            <strong>Appointment</strong>
+                            <small>Find a time that works</small>
+                        </div>
+                        <span class="journey-check">✓</span>
+                    </div>
+
+                    <div class="journey-connector"></div>
+
+                    <div class="journey-item">
+                        <div class="journey-icon journey-cyan">
+                            <span>✚</span>
+                        </div>
+                        <div>
+                            <strong>Health records</strong>
+                            <small>Keep every detail in place</small>
+                        </div>
+                        <span class="journey-check">✓</span>
+                    </div>
+
+                    <div class="journey-footer">
+                        <span class="journey-footer-icon">✦</span>
+                        <span>Every small step makes a difference.</span>
+                    </div>
+
+                </div>
+
+                <div class="process-floating-orb"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FINAL CTA -->
+    <section class="home-cta-section">
+
+        <div class="home-cta">
+
+            <div class="cta-decoration cta-decoration-one"></div>
+            <div class="cta-decoration cta-decoration-two"></div>
+
+            <div class="cta-content">
+
+                <span class="cta-eyebrow">
+                    A LITTLE LOVE GOES A LONG WAY
+                </span>
+
+                <h2>
+                    Their happiness starts with
+                    <span>good care.</span>
+                </h2>
+
+                <p>
+                    Take the first step towards a healthier,
+                    happier life for your companion.
+                </p>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Animal"
+                       asp-action="Index"
+                       class="cta-button">
+                        Explore My Animals <span>↗</span>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="cta-button">
+                        Join Our Community <span>↗</span>
+                    </a>
+                }
+
+            </div>
+
+            <div class="cta-symbol" aria-hidden="true">
+                <svg viewBox="0 0 150 150" fill="none">
+                    <path d="M75 20v110M20 75h110"
+                          stroke="white"
+                          stroke-width="8"
+                          stroke-linecap="round"
+                          opacity=".9" />
+                    <circle cx="75" cy="75" r="64"
+                            stroke="white"
+                            stroke-width="2"
+                            opacity=".35" />
+                </svg>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
