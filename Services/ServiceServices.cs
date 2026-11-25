@@ -26,6 +26,21 @@ namespace ClinicManagement.Services
             return await _context.Services.AnyAsync(x => x.Name == name);
         }
 
+        public async Task<List<Service>> GetAllServicesAsync()
+        {
+            return await _context.Services
+                .OrderBy(x => x.Name)
+                .ToListAsync();
+        }
+
+        public async Task<List<Service>> GetActiveServicesAsync()
+        {
+            return await _context.Services
+                .Where(x => x.IsActive)
+                .OrderBy(x => x.Name)
+                .ToListAsync();
+        }
+
         public async Task<bool> CreateServiceAsync(CreateServiceDto newService)
         {
             // aynısını eklemesini engelledik

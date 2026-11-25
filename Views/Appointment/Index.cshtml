@@ -1,3 +1,271 @@
-﻿<li>
-	<a asp-controller="Appointment" asp-action="Create">Create Page</a>
-</li>
+﻿@using ClinicManagement.Enums
+@model ClinicManagement.ViewModels.Appointment.AppointmentIndexViewModel
+
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="appointment-index-page">
+
+    <!-- PAGE HEADER -->
+    <div class="appointment-index-header">
+
+        <div>
+            <span class="appointment-eyebrow">HESABIM</span>
+
+            <h1>Randevularım</h1>
+
+            <p>
+                Randevularınızı ve sevimli dostlarınızın
+                aşı geçmişlerini buradan takip edebilirsiniz.
+            </p>
+        </div>
+
+        <a asp-controller="Appointment"
+           asp-action="Create"
+           class="new-appointment-button">
+            <span>+</span>
+            Yeni Randevu
+        </a>
+
+    </div>
+
+
+    <!-- APPOINTMENTS -->
+    <section class="appointment-section">
+
+        <div class="appointment-section-header">
+            <div>
+                <h2>Randevu Geçmişim</h2>
+                <p>Oluşturduğunuz ve tamamladığınız randevular.</p>
+            </div>
+
+            <span class="section-count">
+                @Model.Appointments.Count kayıt
+            </span>
+        </div>
+
+
+        @if (!Model.Appointments.Any())
+        {
+            <div class="appointment-empty">
+
+                <div class="empty-icon">
+                    <i class="fa-regular fa-calendar"></i>
+                </div>
+
+                <h3>Henüz randevunuz bulunmuyor.</h3>
+
+                <p>
+                    Sevimli dostunuz için uygun bir hizmet ve
+                    veteriner seçerek ilk randevunuzu oluşturabilirsiniz.
+                </p>
+
+                <a asp-controller="Appointment"
+                   asp-action="Create"
+                   class="empty-action-button">
+                    Randevu Oluştur →
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="appointment-list">
+
+                @foreach (var appointment in Model.Appointments)
+                {
+                    <article class="appointment-card">
+
+                        <div class="appointment-card-main">
+
+                            <div class="appointment-animal-icon">
+                                <i class="fa-solid fa-paw"></i>
+                            </div>
+
+                            <div class="appointment-information">
+
+                                <div class="appointment-title-row">
+                                    <h3>@appointment.AnimalName</h3>
+
+                                    <span class="appointment-status @appointment.StateCssClass">
+                                        @appointment.StateText
+                                    </span>
+                                </div>
+
+                                <p class="appointment-service">
+                                    @appointment.ServiceName
+                                </p>
+
+                                <div class="appointment-meta">
+
+                                    <span>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        @appointment.StartAt.ToString("dd.MM.yyyy")
+                                    </span>
+
+                                    <span>
+                                        <i class="fa-regular fa-clock"></i>
+                                        @appointment.StartAt.ToString("HH:mm")
+                                        - @appointment.EndAt.ToString("HH:mm")
+                                    </span>
+
+                                </div>
+
+                                <div class="appointment-veterinarian">
+                                    Veteriner:
+                                    <strong>@appointment.VeterinarianName</strong>
+                                </div>
+
+                                @if (appointment.State == AppointmentStateEnum.Rejected
+                                    && !string.IsNullOrWhiteSpace(appointment.RejectReason))
+                                {
+                                    <div class="appointment-note rejected-note">
+                                        <strong>Reddedilme sebebi:</strong>
+                                        @appointment.RejectReason
+                                    </div>
+                                }
+
+                                @if (appointment.State == AppointmentStateEnum.Completed
+                                    && !string.IsNullOrWhiteSpace(appointment.ExaminationNote))
+                                {
+                                    <div class="appointment-note">
+                                        <strong>Muayene notu:</strong>
+                                        @appointment.ExaminationNote
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <div class="appointment-card-price">
+                            <span>Randevu ücreti</span>
+                            <strong>@appointment.PriceAtBooking.ToString("N2") ₺</strong>
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+
+    <!-- VACCINATION HISTORY -->
+    <section class="vaccination-section">
+
+        <div class="appointment-section-header">
+
+            <div>
+                <h2>Aşı Takvimim</h2>
+                <p>Hayvanlarınızın uygulanan ve sonraki doz aşı bilgileri.</p>
+            </div>
+
+            <span class="section-count">
+                @Model.VaccinationRecords.Count kayıt
+            </span>
+
+        </div>
+
+
+        @if (!Model.VaccinationRecords.Any())
+        {
+            <div class="vaccination-empty">
+
+                <div class="vaccination-empty-icon">
+                    <i class="fa-solid fa-syringe"></i>
+                </div>
+
+                <div>
+                    <h3>Henüz aşı kaydı bulunmuyor.</h3>
+
+                    <p>
+                        Hayvanlarınızın aşı kayıtları eklendiğinde
+                        burada görüntüleyebilirsiniz.
+                    </p>
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <div class="vaccination-list">
+
+                @foreach (var vaccine in Model.VaccinationRecords)
+                {
+                    <article class="vaccination-card">
+
+                        <div class="vaccination-icon">
+                            <i class="fa-solid fa-syringe"></i>
+                        </div>
+
+                        <div class="vaccination-information">
+
+                            <span class="vaccination-animal">
+                                @vaccine.AnimalName
+                            </span>
+
+                            <h3>@vaccine.VaccineName</h3>
+
+                            <p>
+                                Uygulama tarihi:
+                                <strong>
+                                    @vaccine.ApplicationDate.ToString("dd.MM.yyyy")
+                                </strong>
+                            </p>
+
+                        </div>
+
+                        <div class="next-dose-information">
+
+                            <span>Sonraki Doz</span>
+
+                            @if (vaccine.NextDoseDate.HasValue)
+                            {
+                                <strong>
+                                    @vaccine.NextDoseDate.Value.ToString("dd.MM.yyyy")
+                                </strong>
+
+                                @if (vaccine.NextDoseDate.Value.Date < DateTime.Today)
+                                {
+                                    <span class="dose-status overdue">
+                                        Doz tarihi geçti
+                                    </span>
+                                }
+                                else if (vaccine.NextDoseDate.Value.Date <= DateTime.Today.AddDays(30))
+                                {
+                                    <span class="dose-status upcoming">
+                                        Yaklaşıyor
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="dose-status planned">
+                                        Planlandı
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <strong class="no-next-dose">
+                                    Belirtilmemiş
+                                </strong>
+
+                                <span class="dose-status neutral">
+                                    Sonraki doz kaydı yok
+                                </span>
+                            }
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+</div>

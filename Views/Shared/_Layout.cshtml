@@ -1,5 +1,8 @@
 ﻿@{
     bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    string? currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
 }
 
 @* 
@@ -31,7 +34,11 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/service-index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/animal-create.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/appointment-create.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/appointment-index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/veterinarian-index.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClinicManagement.styles.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
@@ -94,26 +101,26 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
 
                         <a asp-controller="Home"
                            asp-action="Index"
-                           class="clinic-nav-link active"
+						   class="clinic-nav-link @(currentController == "Home" ? "active" : "" )"
                            aria-current="page">
                             Ana Sayfa
                         </a>
 
                         <a asp-controller="Service"
                            asp-action="Index"
-                           class="clinic-nav-link">
+                           class="clinic-nav-link @(currentController == "Service" ? "active" : "" )">
                             Hizmetler
                         </a>
 
                         <a asp-controller="Veterinarian"
                            asp-action="Index"
-                           class="clinic-nav-link">
+                           class="clinic-nav-link @(currentController == "Veterinarian" ? "active" : "" )">
                             Veterinerler
                         </a>
 
                         <a asp-controller="Clinic"
                            asp-action="Index"
-                           class="clinic-nav-link">
+                           class="clinic-nav-link @(currentController == "Clinic" ? "active" : "" )">
                             Klinikler
                         </a>
 
@@ -122,13 +129,13 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
 
                         <a asp-controller="Animal"
                            asp-action="Index"
-                           class="clinic-nav-link">
+                           class="clinic-nav-link @(currentController == "Animal" ? "active" : "" )">
                             Hayvanlarım
                         </a>
 
                         <a asp-controller="Appointment"
                            asp-action="Index"
-                           class="clinic-nav-link">
+                           class="clinic-nav-link @(currentController == "Appointment" ? "active" : "" )">
                             Randevular
                         </a>
 

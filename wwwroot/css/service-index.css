@@ -1,0 +1,126 @@
+﻿.services-page {
+    max-width: 1100px;
+    margin: 55px auto 80px;
+    padding: 0 24px;
+}
+
+.services-header {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+    .services-header span {
+        color: #469fe9;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+    }
+
+    .services-header h1 {
+        color: #303846;
+        font-size: 30px;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .services-header p {
+        color: #84909e;
+        font-size: 14px;
+    }
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.service-card {
+    padding: 25px;
+    background: rgba(255, 255, 255, .78);
+    border: 1px solid rgba(100, 130, 165, .16);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(52, 126, 201, .05);
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+    .service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 13px 30px rgba(52, 126, 201, .10);
+    }
+
+.service-card-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 18px;
+    color: #469fe9;
+    background: #eaf5ff;
+    border-radius: 12px;
+}
+
+.service-card h3 {
+    color: #39485b;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.service-description {
+    min-height: 42px;
+    color: #8993a0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.service-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(110, 125, 145, .15);
+}
+
+.service-duration {
+    color: #84909e;
+    font-size: 12px;
+}
+
+.service-price {
+    color: #438ed0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.services-empty {
+    padding: 45px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e8edf2;
+    border-radius: 16px;
+}
+
+    .services-empty p {
+        color: #8993a0;
+    }
+
+@media (max-width: 650px) {
+    .services-page {
+        margin-top: 30px;
+        padding: 0 16px;
+    }
+
+    .services-header h1 {
+        font-size: 23px;
+    }
+
+    .services-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .service-card {
+        padding: 21px;
+    }
+}

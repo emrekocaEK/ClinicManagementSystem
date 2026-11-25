@@ -1,0 +1,60 @@
+﻿@model List<ClinicManagement.ViewModels.Service.ServiceViewModel>
+
+@{
+    ViewData["Title"] = "Hizmetlerimiz";
+}
+
+<div class="services-page">
+
+    <div class="services-header">
+        <span>HİZMETLERİMİZ</span>
+        <h1>Size Nasıl Yardımcı Olabiliriz?</h1>
+        <p>
+            Evcil dostlarınız için sunduğumuz veterinerlik hizmetlerini keşfedin.
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="services-empty">
+            <h3>Henüz hizmet bulunmuyor.</h3>
+            <p>Hizmetlerimizi daha sonra tekrar inceleyebilirsiniz.</p>
+        </div>
+    }
+    else
+    {
+        <div class="services-grid">
+
+            @foreach (var service in Model)
+            {
+                <div class="service-card">
+
+                    <div class="service-card-icon">
+                        <span>✦</span>
+                    </div>
+
+                    <h3>@service.Name</h3>
+
+                    <p class="service-description">
+                        @service.Description
+                    </p>
+
+                    <div class="service-card-footer">
+
+                        <span class="service-duration">
+                            @service.Duration dakika
+                        </span>
+
+                        <strong class="service-price">
+                            @service.Price.ToString("N2") ₺
+                        </strong>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

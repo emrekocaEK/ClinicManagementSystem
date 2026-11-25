@@ -15,5 +15,8 @@ namespace ClinicManagement.ViewModels.Appointment
         public AppointmentStateEnum State { get; set; }
         public string? ExaminationNote { get; set; }
         public string? RejectReason { get; set; }
+
+        public string StateText { get; set; } = string.Empty; // gösterilecek metin
+        public string StateCssClass { get; set; } = string.Empty; // arayüzdeki sınıfı ayarlamak için
     }
 }

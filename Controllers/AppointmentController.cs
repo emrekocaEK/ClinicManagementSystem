@@ -11,23 +11,54 @@ namespace ClinicManagement.Controllers
 {
     public class AppointmentController : Controller
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
 
         private readonly AnimalServices _animalServices;
         private readonly AppointmentServices _appointmentServices;
         private readonly VeterinarianServices _veterinarianServices;
+        private readonly VaccinationRecordServices _vaccinationRecordServices;
 
         public AppointmentController(
             AnimalServices animalServices,
             AppointmentServices appointmentServices,
-            VeterinarianServices veterinarianServices)
+            VeterinarianServices veterinarianServices,
+            VaccinationRecordServices vaccinationRecordServices)
         {
             _animalServices = animalServices;
             _appointmentServices = appointmentServices;
             _veterinarianServices = veterinarianServices;
+            _vaccinationRecordServices = vaccinationRecordServices;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            string? userIdClaim =
+                User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized();
+
+            // Kullanıcının randevuları
+            var appointments =
+                await _appointmentServices.GetUserAppointmentsByIdAsync(userId);
+
+            // Kullanıcının hayvanlarına ait aşı kayıtları
+            var vaccinations =
+                await _vaccinationRecordServices
+                    .GetUserVaccinationRecordsAsync(userId);
+
+            // İki listeyi tek ViewModel içerisinde birleştir
+            AppointmentIndexViewModel model = new()
+            {
+                Appointments = appointments
+                    .Select(AppointmentMapper.ToViewModel)
+                    .ToList(),
+
+                VaccinationRecords = vaccinations
+                    .Select(VaccinationRecordMapper.ToViewModel)
+                    .ToList()
+            };
+
+            return View(model);
         }
 
 

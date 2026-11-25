@@ -49,6 +49,25 @@ namespace ClinicManagement.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Veterinarian>> GetVeterinariansByClinicIdAsync(
+           int clinicId)
+        {
+            return await _context.Veterinarians
+                .Where(x => x.ClinicId == clinicId)
+                .Include(x => x.User)
+                .Include(x => x.Profession)
+                .ToListAsync();
+        }
+
+        public async Task<List<Veterinarian>> GetAllVeterinariansAsync()
+        {
+            return await _context.Veterinarians
+                .Where(x => x.User.IsActivate)
+                .Include(x => x.Clinic)
+                .OrderBy(x => x.FullName)
+                .ToListAsync();
+        }
+
         public async Task<bool> CreateVeterinarianAsync(
             CreateVeterinarianDto newVeterinarian)
         {

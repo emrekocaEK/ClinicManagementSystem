@@ -1,0 +1,204 @@
+﻿@model List<ClinicManagement.ViewModels.Animal.AnimalViewModel>
+
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/animal-index.css"
+          asp-append-version="true" />
+}
+
+<div class="animal-index-page">
+
+    <!-- PAGE HEADER -->
+    <div class="animal-index-header">
+
+        <div class="animal-header-content">
+
+            <span class="animal-eyebrow">
+                BENİM HAYVANLARIM
+            </span>
+
+            <h1>Hayvanlarım</h1>
+
+            <p>
+                Sevimli dostlarınızın bilgilerini buradan
+                görüntüleyebilir ve yönetebilirsiniz.
+            </p>
+
+        </div>
+
+        <a asp-controller="Animal"
+           asp-action="Create"
+           class="animal-add-button">
+
+            <span class="animal-add-icon">+</span>
+
+            Yeni Hayvan Ekle
+
+        </a>
+
+    </div>
+
+
+    @if (Model == null || !Model.Any())
+    {
+        <!-- EMPTY STATE -->
+
+        <div class="animal-empty-state">
+
+            <div class="animal-empty-icon">
+                <svg viewBox="0 0 64 64"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M20 30C14 25 9 29 11 36C13 42 20 42 23 37"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round" />
+
+                    <path d="M44 30C50 25 55 29 53 36C51 42 44 42 41 37"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round" />
+
+                    <ellipse cx="32" cy="40" rx="13" ry="10"
+                             fill="currentColor" />
+
+                    <ellipse cx="19" cy="20" rx="5" ry="7"
+                             fill="currentColor" />
+
+                    <ellipse cx="30" cy="14" rx="5" ry="7"
+                             fill="currentColor" />
+
+                    <ellipse cx="41" cy="20" rx="5" ry="7"
+                             fill="currentColor" />
+
+                </svg>
+            </div>
+
+            <h2>Henüz bir hayvan eklemediniz.</h2>
+
+            <p>
+                Sevimli dostunuzun bilgilerini ekleyerek
+                veteriner hizmetlerimizden yararlanmaya başlayabilirsiniz.
+            </p>
+
+            <a asp-controller="Animal"
+               asp-action="Create"
+               class="animal-empty-button">
+
+                İlk Hayvanımı Ekle
+                <span>→</span>
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <!-- ANIMAL COUNT -->
+
+        <div class="animal-list-info">
+
+            <div>
+                <span class="animal-count">
+                    @Model.Count
+                </span>
+
+                <span class="animal-count-label">
+                    kayıtlı hayvan
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- ANIMAL CARDS -->
+
+        <div class="animal-card-grid">
+
+            @foreach (var animal in Model)
+            {
+                <div class="animal-card">
+
+                    <div class="animal-card-top">
+
+                        <div class="animal-card-icon">
+
+                            <svg viewBox="0 0 56 56"
+                                 fill="none"
+                                 xmlns="http://www.w3.org/2000/svg">
+
+                                <ellipse cx="28" cy="35" rx="11" ry="9"
+                                         fill="currentColor" />
+
+                                <ellipse cx="14" cy="23" rx="4.5" ry="6"
+                                         transform="rotate(-25 14 23)"
+                                         fill="currentColor" />
+
+                                <ellipse cx="24" cy="15" rx="4.5" ry="6"
+                                         transform="rotate(-8 24 15)"
+                                         fill="currentColor" />
+
+                                <ellipse cx="34" cy="15" rx="4.5" ry="6"
+                                         transform="rotate(8 34 15)"
+                                         fill="currentColor" />
+
+                                <ellipse cx="42" cy="23" rx="4.5" ry="6"
+                                         transform="rotate(25 42 23)"
+                                         fill="currentColor" />
+
+                            </svg>
+
+                        </div>
+
+                        <span class="animal-species-badge">
+                            @animal.SpeciesName
+                        </span>
+
+                    </div>
+
+
+                    <div class="animal-card-heading">
+
+                        <h2>@animal.Name</h2>
+
+                        <p>@animal.BreedName</p>
+
+                    </div>
+
+
+                    <div class="animal-card-details">
+
+                        <div class="animal-detail">
+
+                            <span>Doğum Tarihi</span>
+
+                            <strong>
+                                @animal.Birth.ToString("dd.MM.yyyy")
+                            </strong>
+
+                        </div>
+
+                        <div class="animal-detail">
+
+                            <span>Ağırlık</span>
+
+                            <strong>
+                                @animal.Weight.ToString("0.##") kg
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

@@ -22,6 +22,19 @@ namespace ClinicManagement.Services
             return await _context.Appointments.FirstOrDefaultAsync(x => x.Id == id);
         }
 
+        public async Task<List<Appointment>> GetUserAppointmentsByIdAsync(int userId)
+        {
+            return await _context.Appointments
+                .Where(x => x.Animal.OwnerId == userId)
+                .Include(x => x.Animal)
+                .Include(x => x.Veterinarian)
+                .Include(x => x.Service)
+                .OrderByDescending(x => x.StartAt)
+                .ToListAsync();
+            //.Include(x => x.Animal)  bu şekilde diğer nesneleri içine koyabiliriz şimdilik kullanmayacağım ilerleyen aşamalarda karar veririz.
+            // kullanmaya karar verildi
+        }
+
         public async Task<bool> CreateAppointmentRequestAsync(
     CreateAppointmentRequestDto newAppointment)
 {
@@ -167,14 +180,6 @@ namespace ClinicManagement.Services
             return await _context.Appointments.ToListAsync();
         }
 
-        public async Task<List<Appointment>> GetUserAppointmentsByIdAsync(int user_id)
-        {
-            return await _context.Appointments
-                .Where(x => x.Animal.OwnerId == user_id)
-                .ToListAsync();
-
-            //.Include(x => x.Animal)  bu şekilde diğer nesneleri içine koyabiliriz şimdilik kullanmayacağım ilerleyen aşamalarda karar veririz.
-        }
         public async Task<List<Appointment>> GetVeterinarianAppointmentsByIdAsync(int veterinarian_id)
         {
             return await _context.Appointments.Where(x => x.VeterinarianId == veterinarian_id).ToListAsync();

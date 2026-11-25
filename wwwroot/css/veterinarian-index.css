@@ -1,0 +1,232 @@
+﻿
+/* ==================================
+   VETERINARIAN INDEX
+================================== */
+
+.veterinarian-page {
+    width: 100%;
+    max-width: 1150px;
+    margin: 55px auto 80px;
+    padding: 0 24px;
+    color: #303846;
+}
+
+/* HEADER */
+
+.veterinarian-header {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.veterinarian-eyebrow {
+    display: inline-block;
+    margin-bottom: 11px;
+    color: #529fe0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.veterinarian-header h1 {
+    margin: 0 0 11px;
+    color: #303846;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.veterinarian-header p {
+    max-width: 520px;
+    margin: 0 auto;
+    color: #84909e;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* COUNT */
+
+.veterinarian-list-info {
+    margin-bottom: 18px;
+    color: #84909e;
+    font-size: 13px;
+}
+
+    .veterinarian-list-info strong {
+        color: #469fe9;
+        font-size: 16px;
+    }
+
+/* GRID */
+
+.veterinarian-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+}
+
+/* CARD */
+
+.veterinarian-card {
+    min-width: 0;
+    padding: 25px;
+    background: rgba(255, 255, 255, .78);
+    border: 1px solid rgba(100, 130, 165, .15);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(52, 126, 201, .045);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+    .veterinarian-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(85, 155, 215, .35);
+        box-shadow: 0 13px 30px rgba(52, 126, 201, .10);
+    }
+
+/* CARD TOP */
+
+.veterinarian-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 23px;
+}
+
+.veterinarian-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    flex: 0 0 55px;
+    color: #469fe9;
+    background: #eaf5ff;
+    border-radius: 16px;
+}
+
+    .veterinarian-avatar svg {
+        width: 35px;
+        height: 35px;
+    }
+
+.veterinarian-card-label {
+    padding: 7px 10px;
+    color: #478fc8;
+    background: #edf6fd;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+/* CONTENT */
+
+.veterinarian-card-content h2 {
+    margin: 0 0 18px;
+    color: #39485b;
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.veterinarian-profession,
+.veterinarian-clinic {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #758499;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.veterinarian-profession {
+    margin-bottom: 12px;
+    color: #438ed0;
+    font-weight: 600;
+}
+
+.veterinarian-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: #579bd4;
+}
+
+    .veterinarian-detail-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+/* EMPTY */
+
+.veterinarian-empty {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 60px 25px;
+    text-align: center;
+    background: rgba(255, 255, 255, .76);
+    border: 1px solid rgba(100, 130, 165, .15);
+    border-radius: 17px;
+}
+
+.veterinarian-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    margin-bottom: 20px;
+    color: #469fe9;
+    background: #eaf5ff;
+    border-radius: 19px;
+}
+
+    .veterinarian-empty-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+.veterinarian-empty h2 {
+    margin: 0 0 9px;
+    color: #39485b;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.veterinarian-empty p {
+    max-width: 420px;
+    margin: 0;
+    color: #8993a0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .veterinarian-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .veterinarian-page {
+        margin: 30px auto 50px;
+        padding: 0 16px;
+    }
+
+    .veterinarian-header h1 {
+        font-size: 24px;
+    }
+
+    .veterinarian-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .veterinarian-card {
+        padding: 22px;
+    }
+}

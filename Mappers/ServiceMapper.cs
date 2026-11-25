@@ -16,5 +16,18 @@ namespace ClinicManagement.Mappers
                 Duration = service.Duration
             };
         }
+
+        public static ServiceViewModel ToViewModel(Service service)
+        {
+            return new ServiceViewModel
+            {
+                Id = service.Id,
+                Name = service.Name,
+                Description = service.Description,
+                Price = service.Price,
+                Duration = service.Duration,
+                IsActive = service.IsActive
+            };
+        }
     }
 }

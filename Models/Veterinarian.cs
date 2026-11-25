@@ -16,5 +16,6 @@ namespace ClinicManagement.Models
         public Profession Profession { get; set; } = null!;
         public string LicenseNumber { get; set; } = null!;
         public int ClinicId { get; set; } // tek bir kliniğe bağlı olacağından içine yerleştirdik.
+        public Clinic Clinic { get; set; } = null!;
     }
 }

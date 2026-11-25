@@ -104,7 +104,11 @@ namespace ClinicManagement.Services
         // sayfaya gelince eğer içinden gerekli bir şeyler varsa Include ile dahil etmeyi unutma.
         public async Task<List<Animal>> GetUserAnimalsByIdAsync(int userId)
         {
-            return await _context.Animals.Where(x => x.OwnerId == userId).ToListAsync();
+            return await _context.Animals
+                .Where(x => x.OwnerId == userId)
+                .Include(x => x.Breed)
+                .Include(x => x.Species)
+                .ToListAsync();
         }
 
         // ilerde kullanmak istersek türe göre sınıflandırmak için bu alttakini kullanırız belki
@@ -123,6 +127,22 @@ namespace ClinicManagement.Services
         {
             return await _context.Animals
                 .Where(x => x.OwnerId == userId && x.Species == species)
+                .ToListAsync();
+        }
+
+
+        // daha diğer servisleri eklemedim şimdilik bu kısımda duruyor.
+        public async Task<List<Species>> GetAllSpeciesAsync()
+        {
+            return await _context.Species
+                .OrderBy(x => x.Name)
+                .ToListAsync();
+        }
+
+        public async Task<List<Breed>> GetAllBreedsAsync()
+        {
+            return await _context.Breeds
+                .OrderBy(x => x.Name)
                 .ToListAsync();
         }
 

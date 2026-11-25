@@ -34,8 +34,11 @@ namespace ClinicManagement.Mappers
             return new VeterinarianOptionViewModel
             {
                 Id = veterinarian.Id,
-                FullName = $"{veterinarian.User.Name} {veterinarian.User.Surname}"
+                FullName = veterinarian.FullName,
+                ProfessionName = veterinarian.ProfessionName,
+                ClinicName = veterinarian.Clinic.Name
             };
         }
+
     }
 }

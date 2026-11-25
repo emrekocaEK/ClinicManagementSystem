@@ -1,5 +1,6 @@
 using ClinicManagement.Context;
 using ClinicManagement.DbConfigurations;
+using ClinicManagement.Models;
 using ClinicManagement.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -16,10 +17,15 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder
 builder.Services.AddScoped<DbInitializer>();
 
 // including services for database operations
-builder.Services.AddScoped<AppointmentServices>();
 builder.Services.AddScoped<AnimalServices>();
-builder.Services.AddScoped<VeterinarianServices>();
+builder.Services.AddScoped<AppointmentServices>();
+builder.Services.AddScoped<RoleServices>();
+builder.Services.AddScoped<ServiceServices>();
 builder.Services.AddScoped<UserServices>();
+builder.Services.AddScoped<VaccinationRecordServices>();
+builder.Services.AddScoped<VeterinarianServices>();
+
+
 
 // cookie and authorization
 builder.Services
