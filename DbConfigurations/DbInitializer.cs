@@ -1,4 +1,5 @@
 ﻿using ClinicManagement.Context;
+using ClinicManagement.Definitions;
 using ClinicManagement.Enums;
 using ClinicManagement.Models;
 using Microsoft.EntityFrameworkCore;
@@ -64,8 +65,7 @@ namespace ClinicManagement.DbConfigurations
         {
             await SeedRolesAsync();
             await SeedProfessionsAsync();
-            await SeedSpeciesAsync();
-            await SeedBreedsAsync();
+            await SeedSpeciesAndBreedsAsync();
             await SeedServicesAsync();
         }
 
@@ -106,14 +106,97 @@ namespace ClinicManagement.DbConfigurations
             
         }
 
-        private async Task SeedSpeciesAsync()
-        {
-            
-        }
 
-        private async Task SeedBreedsAsync()
+        // Bu kısım yapay zekadan alınmıştır. En son gelip bu kısma öğrenmek amacıyla bakılıp sıfırdan yazılacaktır. 
+        public async Task SeedSpeciesAndBreedsAsync()
         {
-            
+            // 1. Species - Breed eşleştirmeleri
+            var breedMap = AnimalCatalog.BreedsBySpecies;
+
+
+            // 2. Önce Species kayıtlarını oluştur.
+
+            var existingSpeciesNames = (await _context.Species
+                .Select(x => x.Name)
+                .ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var speciesName in breedMap.Keys)
+            {
+                if (existingSpeciesNames.Add(speciesName))
+                {
+                    _context.Species.Add(new Species
+                    {
+                        Name = speciesName
+                    });
+                }
+            }
+
+            // Species kayıtlarını veritabanına gönder.
+            await _context.SaveChangesAsync();
+
+
+            // 3. Species kayıtlarını isim ve ID eşleşmesiyle al.
+
+            var speciesRecords = await _context.Species
+                .AsNoTracking()
+                .ToListAsync();
+
+            var speciesIdMap = speciesRecords
+                .GroupBy(x => x.Name.Trim(), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    x => x.Key,
+                    x => x.First().Id,
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+
+            // 4. Mevcut Breed kayıtlarını al.
+
+            var existingBreeds = await _context.Breeds
+                .Select(x => new
+                {
+                    x.Name,
+                    x.SpeciesId
+                })
+                .ToListAsync();
+
+            var existingBreedKeys = existingBreeds
+                .Select(x => $"{x.SpeciesId}:{x.Name.Trim()}")
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+
+            // 5. Breed kayıtlarını oluştur.
+
+            foreach (var (speciesName, breeds) in breedMap)
+            {
+                // speciesName -> string
+                // breeds -> IReadOnlyList<string>
+
+                if (!speciesIdMap.TryGetValue(speciesName, out int speciesId))
+                {
+                    throw new InvalidOperationException(
+                        $"Species bulunamadı: {speciesName}"
+                    );
+                }
+
+                foreach (var breedName in breeds)
+                {
+                    string breedKey = $"{speciesId}:{breedName.Trim()}";
+
+                    if (!existingBreedKeys.Add(breedKey))
+                        continue;
+
+                    _context.Breeds.Add(new Breed
+                    {
+                        Name = breedName,
+                        SpeciesId = speciesId
+                    });
+                }
+            }
+
+            // Bütün Breed kayıtlarını kaydet.
+            await _context.SaveChangesAsync();
         }
 
         private async Task SeedServicesAsync()

@@ -44,7 +44,7 @@ namespace ClinicManagement.Controllers
             // Kullanıcının hayvanlarına ait aşı kayıtları
             var vaccinations =
                 await _vaccinationRecordServices
-                    .GetUserVaccinationRecordsAsync(userId);
+                    .GetVaccinationRecordsByUserIdAsync(userId);
 
             // İki listeyi tek ViewModel içerisinde birleştir
             AppointmentIndexViewModel model = new()

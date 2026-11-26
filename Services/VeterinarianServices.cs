@@ -68,8 +68,7 @@ namespace ClinicManagement.Services
                 .ToListAsync();
         }
 
-        public async Task<bool> CreateVeterinarianAsync(
-            CreateVeterinarianDto newVeterinarian)
+        public async Task<bool> CreateVeterinarianAsync(CreateVeterinarianDto newVeterinarian)
         {
             string email = newVeterinarian.NewUser.Email
                 
@@ -168,7 +167,7 @@ namespace ClinicManagement.Services
         }
 
         public async Task<bool> UpdateVeterinarianAsync(
-    UpdateVeterinarianDto newVeterinarian)
+            UpdateVeterinarianDto newVeterinarian)
         {
             Veterinarian? updatedVeterinarian =
                 await _context.Veterinarians

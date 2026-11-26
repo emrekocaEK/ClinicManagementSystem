@@ -22,7 +22,7 @@ namespace ClinicManagement.Services
 
         // add remove and list methods for vaccination records
 
-        public async Task<VaccinationRecord?> GetVaccinationRecordAsync(int id)
+        public async Task<VaccinationRecord?> GetVaccinationRecordByIdAsync(int id)
         {
             return await _context.VaccinationRecords.Include(x => x.Animal)
                 .FirstOrDefaultAsync(x => x.Id == id);
@@ -69,7 +69,7 @@ namespace ClinicManagement.Services
             if (updatedVaccinationRecord.NextDoseDate < updatedVaccinationRecord.ApplicationDate)
                 return false;
 
-            VaccinationRecord? updatedRecord = await GetVaccinationRecordAsync(updatedVaccinationRecord.Id);
+            VaccinationRecord? updatedRecord = await GetVaccinationRecordByIdAsync(updatedVaccinationRecord.Id);
             if (updatedRecord == null)
                 return false;
 
@@ -85,11 +85,27 @@ namespace ClinicManagement.Services
             return result > 0;
         }
 
-        public async Task<List<VaccinationRecord>> GetUserVaccinationRecordsAsync(
-            int userId)
+        public async Task<List<VaccinationRecord>> GetVaccinationRecordByAnimalIdAsync(int animalId)
+        {
+            return await _context.VaccinationRecords
+                .Where(x => x.AnimalId == animalId)
+                .Include(x => x.Animal)
+                .OrderByDescending(x => x.ApplicationDate)
+                .ToListAsync();
+        }
+
+        public async Task<List<VaccinationRecord>> GetVaccinationRecordsByUserIdAsync(int userId)
         {
             return await _context.VaccinationRecords
                 .Where(x => x.Animal.OwnerId == userId)
+                .Include(x => x.Animal)
+                .OrderByDescending(x => x.ApplicationDate)
+                .ToListAsync();
+        }
+
+        public async Task<List<VaccinationRecord>> GetAllVaccinationRecordsAsync()
+        {
+            return await _context.VaccinationRecords
                 .Include(x => x.Animal)
                 .OrderByDescending(x => x.ApplicationDate)
                 .ToListAsync();

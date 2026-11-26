@@ -1,5 +1,151 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model List<ClinicManagement.ViewModels.Clinic.ClinicViewModel>
+
 @{
+    ViewData["Title"] = "Kliniklerimiz";
+    bool isAdmin = User.IsInRole("Admin");
 }
+
+<div class="clinic-index-page">
+
+    <!-- HEADER -->
+    <div class="clinic-index-header">
+
+        <div>
+            <span class="clinic-eyebrow">KLİNİKLERİMİZ</span>
+
+            <h1>Kliniklerimiz</h1>
+
+            <p>
+                Size ve sevimli dostlarınıza hizmet veren
+                kliniklerimizi keşfedin.
+            </p>
+        </div>
+
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="clinic-add-button">
+                <span>+</span>
+                Yeni Klinik Ekle
+            </a>
+        }
+
+    </div>
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="clinic-alert success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="clinic-alert error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+
+    @if (!Model.Any())
+    {
+        <div class="clinic-empty">
+
+            <div class="clinic-empty-icon">
+                <i class="fa-solid fa-hospital"></i>
+            </div>
+
+            <h2>Henüz klinik bulunmuyor.</h2>
+
+            <p>
+                Klinik bilgileri eklendiğinde burada görüntülenecektir.
+            </p>
+
+            @if (isAdmin)
+            {
+                <a asp-action="Create" class="clinic-add-button">
+                    İlk Kliniği Ekle
+                </a>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="clinic-list-info">
+            <strong>@Model.Count</strong> kayıtlı klinik
+        </div>
+
+        <div class="clinic-grid">
+
+            @foreach (var clinic in Model)
+            {
+                <article class="clinic-card">
+
+                    <div class="clinic-card-icon">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+
+                    <div class="clinic-card-content">
+
+                        <h2>@clinic.Name</h2>
+
+                        <div class="clinic-location">
+                            <i class="fa-solid fa-location-dot"></i>
+                            @clinic.Location
+                        </div>
+
+                        <p class="clinic-description">
+                            @clinic.Description
+                        </p>
+
+                        <div class="clinic-contact">
+
+                            <div>
+                                <i class="fa-solid fa-phone"></i>
+                                <span>@clinic.Telephone</span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>@clinic.ContactAddress</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    @if (isAdmin)
+                    {
+                        <div class="clinic-card-actions">
+
+                            <a asp-action="Update"
+                               asp-route-id="@clinic.Id"
+                               class="clinic-edit-button">
+                                Düzenle
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@clinic.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Bu kliniği silmek istediğinize emin misiniz?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="clinic-delete-button">
+                                    Sil
+                                </button>
+
+                            </form>
+
+                        </div>
+                    }
+
+                </article>
+            }
+
+        </div>
+    }
+
+</div>

@@ -151,6 +151,9 @@ namespace ClinicManagement.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasColumnType("text");
@@ -394,6 +397,8 @@ namespace ClinicManagement.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClinicId");
+
                     b.HasIndex("ProfessionId");
 
                     b.HasIndex("UserId")
@@ -532,6 +537,12 @@ namespace ClinicManagement.Migrations
 
             modelBuilder.Entity("ClinicManagement.Models.Veterinarian", b =>
                 {
+                    b.HasOne("ClinicManagement.Models.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ClinicManagement.Models.Profession", "Profession")
                         .WithMany()
                         .HasForeignKey("ProfessionId")
@@ -543,6 +554,8 @@ namespace ClinicManagement.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Clinic");
 
                     b.Navigation("Profession");
 

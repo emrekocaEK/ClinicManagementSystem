@@ -52,6 +52,7 @@ namespace ClinicManagement.Services
             return result > 0;
         }
 
+        // hayvana randevu aldıysa  
         public async Task<bool> RemoveAnimalAsync(int id)
         {
             Animal? removedAnimal = await GetAnimalById(id);

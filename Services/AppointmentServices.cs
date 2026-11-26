@@ -35,74 +35,74 @@ namespace ClinicManagement.Services
             // kullanmaya karar verildi
         }
 
-        public async Task<bool> CreateAppointmentRequestAsync(
-    CreateAppointmentRequestDto newAppointment)
-{
-    // 1. Hizmeti bul
-    Service? selectedService = await _context.Services
-        .FirstOrDefaultAsync(x => x.Id == newAppointment.ServiceId);
+                public async Task<bool> CreateAppointmentRequestAsync(
+            CreateAppointmentRequestDto newAppointment)
+        {
+            // 1. Hizmeti bul
+            Service? selectedService = await _context.Services
+                .FirstOrDefaultAsync(x => x.Id == newAppointment.ServiceId);
 
-    if (selectedService == null || !selectedService.IsActive)
-        return false;
+            if (selectedService == null || !selectedService.IsActive)
+                return false;
 
-    if (selectedService.Price <= 0 || selectedService.Duration <= 0)
-        return false;
+            if (selectedService.Price <= 0 || selectedService.Duration <= 0)
+                return false;
 
-    // 2. Hayvan veritabanında var mı?
-    bool animalExists = await _context.Animals
-        .AnyAsync(x => x.Id == newAppointment.AnimalId);
+            // 2. Hayvan veritabanında var mı?
+            bool animalExists = await _context.Animals
+                .AnyAsync(x => x.Id == newAppointment.AnimalId);
 
-    if (!animalExists)
-        return false;
+            if (!animalExists)
+                return false;
 
-    // 3. Veteriner bu hizmeti veriyor mu?
-    bool veterinarianOffersService = await _context.VeterinarianServices
-        .AnyAsync(x =>
-            x.VeterinarianId == newAppointment.VeterinarianId &&
-            x.ServiceId == newAppointment.ServiceId);
+            // 3. Veteriner bu hizmeti veriyor mu?
+            bool veterinarianOffersService = await _context.VeterinarianServices
+                .AnyAsync(x =>
+                    x.VeterinarianId == newAppointment.VeterinarianId &&
+                    x.ServiceId == newAppointment.ServiceId);
 
-    if (!veterinarianOffersService)
-        return false;
+            if (!veterinarianOffersService)
+                return false;
 
-    // 4. Geçmiş bir zamana randevu alınmasını engelle
-    if (newAppointment.StartAt <= DateTime.Now)
-        return false;
+            // 4. Geçmiş bir zamana randevu alınmasını engelle
+            if (newAppointment.StartAt <= DateTime.Now)
+                return false;
 
-    DateTime endAt = newAppointment.StartAt
-        .AddMinutes(selectedService.Duration);
+            DateTime endAt = newAppointment.StartAt
+                .AddMinutes(selectedService.Duration);
 
-    // 5. Veterinerin saat çakışmasını kontrol et
-    bool hasConflict = await _context.Appointments.AnyAsync(x =>
-        x.VeterinarianId == newAppointment.VeterinarianId &&
-        (x.State == AppointmentStateEnum.Pending ||
-         x.State == AppointmentStateEnum.Confirmed) &&
-        newAppointment.StartAt < x.EndAt &&
-        endAt > x.StartAt);
+            // 5. Veterinerin saat çakışmasını kontrol et
+            bool hasConflict = await _context.Appointments.AnyAsync(x =>
+                x.VeterinarianId == newAppointment.VeterinarianId &&
+                (x.State == AppointmentStateEnum.Pending ||
+                 x.State == AppointmentStateEnum.Confirmed) &&
+                newAppointment.StartAt < x.EndAt &&
+                endAt > x.StartAt);
 
-    if (hasConflict)
-        return false;
+            if (hasConflict)
+                return false;
 
-    // 6. Randevuyu oluştur
-    Appointment createAppointment = new Appointment
-    {
-        StartAt = newAppointment.StartAt,
-        EndAt = endAt,
-        CreatedAt = DateTime.UtcNow,
+            // 6. Randevuyu oluştur
+            Appointment createAppointment = new Appointment
+            {
+                StartAt = newAppointment.StartAt,
+                EndAt = endAt,
+                CreatedAt = DateTime.UtcNow,
 
-        AnimalId = newAppointment.AnimalId,
-        VeterinarianId = newAppointment.VeterinarianId,
-        ServiceId = newAppointment.ServiceId,
+                AnimalId = newAppointment.AnimalId,
+                VeterinarianId = newAppointment.VeterinarianId,
+                ServiceId = newAppointment.ServiceId,
 
-        PriceAtBooking = selectedService.Price,
-        State = AppointmentStateEnum.Pending
-    };
+                PriceAtBooking = selectedService.Price,
+                State = AppointmentStateEnum.Pending
+            };
 
-    _context.Appointments.Add(createAppointment);
+            _context.Appointments.Add(createAppointment);
 
-    int result = await _context.SaveChangesAsync();
+            int result = await _context.SaveChangesAsync();
 
-    return result > 0;
-}
+            return result > 0;
+        }
 
         public async Task<bool> CancelAppointmentRequestAsync(int id)
         {

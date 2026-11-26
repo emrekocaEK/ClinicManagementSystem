@@ -19,6 +19,7 @@ builder.Services.AddScoped<DbInitializer>();
 // including services for database operations
 builder.Services.AddScoped<AnimalServices>();
 builder.Services.AddScoped<AppointmentServices>();
+builder.Services.AddScoped<ClinicServices>();
 builder.Services.AddScoped<RoleServices>();
 builder.Services.AddScoped<ServiceServices>();
 builder.Services.AddScoped<UserServices>();

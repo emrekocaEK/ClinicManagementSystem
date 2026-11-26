@@ -12,5 +12,6 @@ namespace ClinicManagement.Models
         public string Description { get; set; } = string.Empty;
         public string ContactAddress { get; set; } = string.Empty;
         public string Telephone { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
     }
 }

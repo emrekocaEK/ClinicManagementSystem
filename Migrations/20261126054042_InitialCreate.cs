@@ -22,7 +22,8 @@ namespace ClinicManagement.Migrations
                     Location = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
                     ContactAddress = table.Column<string>(type: "text", nullable: false),
-                    Telephone = table.Column<string>(type: "text", nullable: false)
+                    Telephone = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -181,6 +182,12 @@ namespace ClinicManagement.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Veterinarians", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Veterinarians_Clinics_ClinicId",
+                        column: x => x.ClinicId,
+                        principalTable: "Clinics",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Veterinarians_Professions_ProfessionId",
                         column: x => x.ProfessionId,
@@ -369,6 +376,11 @@ namespace ClinicManagement.Migrations
                 column: "VeterinarianId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Veterinarians_ClinicId",
+                table: "Veterinarians",
+                column: "ClinicId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Veterinarians_ProfessionId",
                 table: "Veterinarians",
                 column: "ProfessionId");
@@ -385,9 +397,6 @@ namespace ClinicManagement.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Appointments");
-
-            migrationBuilder.DropTable(
-                name: "Clinics");
 
             migrationBuilder.DropTable(
                 name: "SystemRecords");
@@ -412,6 +421,9 @@ namespace ClinicManagement.Migrations
 
             migrationBuilder.DropTable(
                 name: "Breeds");
+
+            migrationBuilder.DropTable(
+                name: "Clinics");
 
             migrationBuilder.DropTable(
                 name: "Professions");

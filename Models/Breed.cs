@@ -3,7 +3,7 @@
 namespace ClinicManagement.Models
 {
 
-    [Index(nameof(Name), IsUnique = true)]
+    [Index(nameof(Name),nameof(SpeciesId), IsUnique = true)]
     public class Breed
     {
         public int Id { get; set; }

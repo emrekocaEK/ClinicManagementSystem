@@ -1,0 +1,119 @@
+﻿@model ClinicManagement.ViewModels.Clinic.CreateClinicViewModel
+
+@{
+    ViewData["Title"] = "Klinik Ekle";
+}
+
+<div class="clinic-form-page">
+
+    <div class="clinic-form-container">
+
+        <div class="clinic-form-header">
+
+            <span class="clinic-eyebrow">KLİNİK YÖNETİMİ</span>
+
+            <h1>Yeni Klinik Ekle</h1>
+
+            <p>Klinik bilgilerini eksiksiz doldurun.</p>
+
+        </div>
+
+
+        <form asp-action="Create" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="clinic-validation">
+            </div>
+
+            <div class="clinic-form-group">
+                <label asp-for="Name">Klinik Adı</label>
+
+                <input asp-for="Name"
+                       class="clinic-input"
+                       placeholder="Klinik adını giriniz" />
+
+                <span asp-validation-for="Name"
+                      class="field-validation">
+                </span>
+            </div>
+
+
+            <div class="clinic-form-group">
+                <label asp-for="Location">Konum</label>
+
+                <input asp-for="Location"
+                       class="clinic-input"
+                       placeholder="İl / İlçe / Adres" />
+
+                <span asp-validation-for="Location"
+                      class="field-validation">
+                </span>
+            </div>
+
+
+            <div class="clinic-form-group">
+                <label asp-for="Description">Klinik Açıklaması</label>
+
+                <textarea asp-for="Description"
+                          class="clinic-input clinic-textarea"
+                          placeholder="Klinik hakkında bilgi giriniz"
+                          rows="4">
+                </textarea>
+
+                <span asp-validation-for="Description"
+                      class="field-validation">
+                </span>
+            </div>
+
+
+            <div class="clinic-form-group">
+                <label asp-for="ContactAddress">İletişim E-postası</label>
+
+                <input asp-for="ContactAddress"
+                       type="email"
+                       class="clinic-input"
+                       placeholder="ornek@klinik.com" />
+
+                <span asp-validation-for="ContactAddress"
+                      class="field-validation">
+                </span>
+            </div>
+
+
+            <div class="clinic-form-group">
+                <label asp-for="Telephone">Telefon</label>
+
+                <input asp-for="Telephone"
+                       type="tel"
+                       class="clinic-input"
+                       placeholder="Telefon numarası" />
+
+                <span asp-validation-for="Telephone"
+                      class="field-validation">
+                </span>
+            </div>
+
+
+            <div class="clinic-form-actions">
+
+                <a asp-action="Index" class="clinic-back-button">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="clinic-submit-button">
+                    Kliniği Kaydet →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
