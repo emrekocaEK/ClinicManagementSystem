@@ -33,11 +33,9 @@ namespace ClinicManagement.Context
             base.OnModelCreating(modelBuilder);
             //project request action oluşursa request silinemez kural
 
-            //modelBuilder.Entity<Project_Request_Action>()
-            //    .HasOne(x => x.request)
-            //    .WithMany()
-            //    .HasForeignKey(x => x.request_id)
-            //    .OnDelete(DeleteBehavior.Restrict);
+                modelBuilder.Entity<Animal>()
+                .Property(x => x.Birth)
+                .HasColumnType("date");
         }
 
     }

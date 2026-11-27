@@ -33,8 +33,19 @@ namespace ClinicManagement.Services
         //    public float Weight { get; set; }
         //}
 
+        public async Task<bool> IsBreedbelongsToSpeciesAsync(int breedId, int speciesId)
+        {
+            return await _context.Breeds
+                .AnyAsync(x => x.SpeciesId == speciesId && x.Id == breedId);
+        }
+
         public async Task<bool> CreateAnimalAsync(CreateAnimalDto newAnimal)
         {
+            // türe ait ırk kontrolü 
+            bool breedsOfSpecies = await IsBreedbelongsToSpeciesAsync(newAnimal.BreedId, newAnimal.SpeciesId);
+
+            if (!breedsOfSpecies) return false; // o türün ırkı değil o yüzden eklemiyoruz.
+
             Animal createAnimal = new Animal
             {
                 OwnerId = newAnimal.OwnerId,
@@ -66,12 +77,6 @@ namespace ClinicManagement.Services
             return result > 0;
         }
 
-        public async Task<bool> UpdateAnimalAsync(UpdateAnimalDto updatedAnimal)
-        {
-            Animal? newUpdatedAnimal = await GetAnimalById(updatedAnimal.Id);
-
-            if(newUpdatedAnimal == null) return false;
-
         //        public class UpdateAnimalDto
         //{
         //    [Required]
@@ -87,6 +92,16 @@ namespace ClinicManagement.Services
         //    [Required]
         //    public float Weight { get; set; }
         //}
+
+        public async Task<bool> UpdateAnimalAsync(UpdateAnimalDto updatedAnimal)
+        {
+            Animal? newUpdatedAnimal = await GetAnimalById(updatedAnimal.Id);
+
+            if(newUpdatedAnimal == null) return false;
+
+            bool breedsOfSpecies = await IsBreedbelongsToSpeciesAsync(updatedAnimal.BreedId, updatedAnimal.SpeciesId);
+
+            if(!breedsOfSpecies) return false;
 
             newUpdatedAnimal.Name = updatedAnimal.Name;
             newUpdatedAnimal.BreedId = updatedAnimal.BreedId;

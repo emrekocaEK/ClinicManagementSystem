@@ -92,11 +92,17 @@
                         Hayvan Irkı
                     </label>
 
-                    <select asp-for="BreedId"
-                            asp-items="Model.Breeds"
-                            class="animal-input">
+                    <select asp-for="BreedId" class="animal-input">
 
-                        <option value="">Irk seçiniz</option>
+                        <option value="">Önce tür seçiniz</option>
+
+                        @foreach (var breed in Model.Breeds)
+                        {
+                            <option value="@breed.Id"
+                                    data-species-id="@breed.SpeciesId">
+                                @breed.Name
+                            </option>
+                        }
 
                     </select>
 

@@ -31,7 +31,7 @@ namespace ClinicManagement.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Birth")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("date");
 
                     b.Property<int>("BreedId")
                         .HasColumnType("integer");
@@ -127,10 +127,10 @@ namespace ClinicManagement.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
-
                     b.HasIndex("SpeciesId");
+
+                    b.HasIndex("Name", "SpeciesId")
+                        .IsUnique();
 
                     b.ToTable("Breeds");
                 });

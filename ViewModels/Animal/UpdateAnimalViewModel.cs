@@ -29,6 +29,6 @@ namespace ClinicManagement.ViewModels.Animal
 
         // Dropdown seçenekleri
         public List<SelectListItem> Species { get; set; } = new();
-        public List<SelectListItem> Breeds { get; set; } = new();
+        public List<BreedOptionViewModel> Breeds { get; set; } = new();
     }
 }

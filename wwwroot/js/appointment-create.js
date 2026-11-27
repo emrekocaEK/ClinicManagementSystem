@@ -275,16 +275,17 @@
                     return;
                 }
 
-                const loaded = await loadVeterinarians();
+                // Önce üçüncü adımı aç.
+                showStep(2);
 
-                if (!loaded) return;
+                // Veterinerleri arka planda yükle.
+                await loadVeterinarians();
 
+                return;
             }
 
             if (currentStep < steps.length - 1) {
-
                 showStep(currentStep + 1);
-
             }
 
         });

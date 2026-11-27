@@ -1,0 +1,238 @@
+﻿@model ClinicManagement.ViewModels.Animal.UpdateAnimalViewModel
+
+@{
+    ViewData["Title"] = "Hayvan Bilgilerini Güncelle";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/animal-create.css"
+          asp-append-version="true" />
+}
+
+<div class="animal-create-page">
+
+    <div class="animal-create-container">
+
+        <!-- HEADER -->
+
+        <div class="animal-create-header">
+
+            <span class="animal-eyebrow">
+                HAYVANLARIM
+            </span>
+
+            <h1>Hayvan Bilgilerini Güncelle</h1>
+
+            <p>
+                Sevimli dostunuzun bilgilerini güncelleyerek
+                kayıtlarını güncel tutabilirsiniz.
+            </p>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form asp-controller="Animal"
+              asp-action="Update"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+
+
+            <div asp-validation-summary="ModelOnly"
+                 class="animal-validation">
+            </div>
+
+
+            <!-- NAME -->
+
+            <div class="animal-form-group">
+
+                <label asp-for="Name">
+                    Hayvanın Adı
+                </label>
+
+                <input asp-for="Name"
+                       class="animal-input"
+                       placeholder="Örn. Max"
+                       autocomplete="off" />
+
+                <span asp-validation-for="Name"
+                      class="field-validation">
+                </span>
+
+            </div>
+
+
+            <!-- SPECIES AND BREED -->
+
+            <div class="animal-form-row">
+
+                <div class="animal-form-group">
+
+                    <label asp-for="SpeciesId">
+                        Hayvan Türü
+                    </label>
+
+                    <select asp-for="SpeciesId"
+                            asp-items="Model.Species"
+                            class="animal-input"
+                            id="SpeciesId">
+
+                        <option value="">
+                            Tür seçiniz
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="SpeciesId"
+                          class="field-validation">
+                    </span>
+
+                </div>
+
+
+                <div class="animal-form-group">
+
+                    <label asp-for="BreedId">
+                        Hayvan Irkı
+                    </label>
+
+                    <select asp-for="BreedId"
+                            class="animal-input"
+                            id="BreedId">
+
+                        <option value="">
+                            Irk seçiniz
+                        </option>
+
+                        @foreach (var breed in Model.Breeds)
+                        {
+                            <option value="@breed.Id"
+                                    data-species-id="@breed.SpeciesId">
+
+                                @breed.Name
+
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="BreedId"
+                          class="field-validation">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- BIRTH AND WEIGHT -->
+
+            <div class="animal-form-row">
+
+                <div class="animal-form-group">
+
+                    <label asp-for="Birth">
+                        Doğum Tarihi
+                    </label>
+
+                    <input asp-for="Birth"
+                           type="date"
+                           class="animal-input" />
+
+                    <span asp-validation-for="Birth"
+                          class="field-validation">
+                    </span>
+
+                </div>
+
+
+                <div class="animal-form-group">
+
+                    <label asp-for="Weight">
+                        Ağırlık (kg)
+                    </label>
+
+                    <div class="animal-weight-wrapper">
+
+                        <input asp-for="Weight"
+                               type="number"
+                               step="0.1"
+                               min="0.01"
+                               class="animal-input"
+                               placeholder="Örn. 5.5" />
+
+                        <span class="weight-unit">
+                            kg
+                        </span>
+
+                    </div>
+
+                    <span asp-validation-for="Weight"
+                          class="field-validation">
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION -->
+
+            <div class="animal-info">
+
+                <span class="animal-info-icon">ⓘ</span>
+
+                <p>
+                    Yaptığınız değişiklikler hayvanınızın
+                    kayıtlarına kaydedilecektir.
+                </p>
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="animal-form-actions">
+
+                <a asp-controller="Animal"
+                   asp-action="Index"
+                   class="animal-back-button">
+
+                    Vazgeç
+
+                </a>
+
+
+                <button type="submit"
+                        class="animal-submit-button">
+
+                    Değişiklikleri Kaydet
+
+                    <span>→</span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/animal-update.js"
+            asp-append-version="true">
+    </script>
+
+}
