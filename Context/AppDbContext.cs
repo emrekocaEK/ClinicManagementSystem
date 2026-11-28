@@ -25,6 +25,7 @@ namespace ClinicManagement.Context
         public DbSet<Veterinarian> Veterinarians { get; set; }
         public DbSet<VeterinarianAvailability> VeterinarianAvailabilities { get; set; }
         public DbSet<VeterinarianService> VeterinarianServices { get; set; }
+        public DbSet<ClinicService> ClinicServices { get; set; }
 
         // bu tablolar arasındaki kısıtlamaları yazmayı unutma.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -36,6 +37,11 @@ namespace ClinicManagement.Context
                 modelBuilder.Entity<Animal>()
                 .Property(x => x.Birth)
                 .HasColumnType("date");
+
+            // aynı hizmeti 2 kez aynı kliniğe eklememek için kısıt. diğer tablodada index ekleyeceğim zaten.
+            modelBuilder.Entity<ClinicService>()
+                .HasIndex(x => new { x.ClinicId, x.ServiceId })
+                .IsUnique();
         }
 
     }

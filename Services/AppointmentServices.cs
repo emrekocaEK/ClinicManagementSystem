@@ -9,6 +9,22 @@ namespace ClinicManagement.Services
 {
     public class AppointmentServices
     {
+        private static DateTime ConvertToUtc(DateTime localDateTime)
+        {
+            TimeZoneInfo turkeyTimeZone =
+                TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+            DateTime unspecifiedDateTime = DateTime.SpecifyKind(
+                localDateTime,
+                DateTimeKind.Unspecified
+            );
+
+            return TimeZoneInfo.ConvertTimeToUtc(
+                unspecifiedDateTime,
+                turkeyTimeZone
+            );
+        }
+
         // Temel Id ile çekme oluşturma ve iptal etme 
         private readonly AppDbContext _context;
 
@@ -35,10 +51,10 @@ namespace ClinicManagement.Services
             // kullanmaya karar verildi
         }
 
-                public async Task<bool> CreateAppointmentRequestAsync(
+
+        public async Task<bool> CreateAppointmentRequestAsync(
             CreateAppointmentRequestDto newAppointment)
         {
-            // 1. Hizmeti bul
             Service? selectedService = await _context.Services
                 .FirstOrDefaultAsync(x => x.Id == newAppointment.ServiceId);
 
@@ -48,14 +64,12 @@ namespace ClinicManagement.Services
             if (selectedService.Price <= 0 || selectedService.Duration <= 0)
                 return false;
 
-            // 2. Hayvan veritabanında var mı?
             bool animalExists = await _context.Animals
                 .AnyAsync(x => x.Id == newAppointment.AnimalId);
 
             if (!animalExists)
                 return false;
 
-            // 3. Veteriner bu hizmeti veriyor mu?
             bool veterinarianOffersService = await _context.VeterinarianServices
                 .AnyAsync(x =>
                     x.VeterinarianId == newAppointment.VeterinarianId &&
@@ -64,34 +78,34 @@ namespace ClinicManagement.Services
             if (!veterinarianOffersService)
                 return false;
 
-            // 4. Geçmiş bir zamana randevu alınmasını engelle
-            if (newAppointment.StartAt <= DateTime.Now)
+            DateTime startAt = ConvertToUtc(newAppointment.StartAt);
+
+            if (startAt <= DateTime.Now)
                 return false;
 
-            DateTime endAt = newAppointment.StartAt
+            DateTime endAt = startAt
                 .AddMinutes(selectedService.Duration);
 
-            // 5. Veterinerin saat çakışmasını kontrol et
             bool hasConflict = await _context.Appointments.AnyAsync(x =>
                 x.VeterinarianId == newAppointment.VeterinarianId &&
                 (x.State == AppointmentStateEnum.Pending ||
                  x.State == AppointmentStateEnum.Confirmed) &&
-                newAppointment.StartAt < x.EndAt &&
+                startAt < x.EndAt &&
                 endAt > x.StartAt);
 
             if (hasConflict)
                 return false;
 
-            // 6. Randevuyu oluştur
             Appointment createAppointment = new Appointment
             {
-                StartAt = newAppointment.StartAt,
+                StartAt = startAt,
                 EndAt = endAt,
                 CreatedAt = DateTime.UtcNow,
 
                 AnimalId = newAppointment.AnimalId,
                 VeterinarianId = newAppointment.VeterinarianId,
                 ServiceId = newAppointment.ServiceId,
+                ClinicId = newAppointment.ClinicId,
 
                 PriceAtBooking = selectedService.Price,
                 State = AppointmentStateEnum.Pending

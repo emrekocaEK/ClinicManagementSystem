@@ -41,6 +41,25 @@ namespace ClinicManagement.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Service>> GetActiveServicesByClinicIdAsync(
+            int clinicId)
+        {
+            return await _context.Services
+                .Where(s =>
+                    s.IsActive &&
+                    _context.VeterinarianServices.Any(vs =>
+                        vs.ServiceId == s.Id &&
+                        _context.Veterinarians.Any(v =>
+                            v.Id == vs.VeterinarianId &&
+                            v.ClinicId == clinicId &&
+                            v.User.IsActivate
+                        )
+                    )
+                )
+                .OrderBy(x => x.Name)
+                .ToListAsync();
+        }
+
         public async Task<bool> CreateServiceAsync(CreateServiceDto newService)
         {
             // aynısını eklemesini engelledik

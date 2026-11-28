@@ -12,6 +12,7 @@ namespace ClinicManagement.Controllers
         {
             _veterinarianServices = veterinarianServices;
         }
+
         public async Task<IActionResult> Index()
         {
             // Bütün aktif veterinerleri getir.
@@ -28,5 +29,6 @@ namespace ClinicManagement.Controllers
 
             return View(model);
         }
+
     }
 }

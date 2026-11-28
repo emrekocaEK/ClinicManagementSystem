@@ -12,21 +12,30 @@ namespace ClinicManagement.Controllers
     public class AppointmentController : Controller
     {
 
+        private readonly ServiceServices _serviceServices;
+        private readonly ClinicServices _clinicServices;
         private readonly AnimalServices _animalServices;
         private readonly AppointmentServices _appointmentServices;
         private readonly VeterinarianServices _veterinarianServices;
         private readonly VaccinationRecordServices _vaccinationRecordServices;
+        private readonly ClinicServiceServices _clinicServiceServices;
 
         public AppointmentController(
             AnimalServices animalServices,
             AppointmentServices appointmentServices,
             VeterinarianServices veterinarianServices,
-            VaccinationRecordServices vaccinationRecordServices)
+            VaccinationRecordServices vaccinationRecordServices,
+            ClinicServices clinicServices,
+            ServiceServices serviceServices,
+            ClinicServiceServices clinicServiceServices)
         {
             _animalServices = animalServices;
             _appointmentServices = appointmentServices;
             _veterinarianServices = veterinarianServices;
             _vaccinationRecordServices = vaccinationRecordServices;
+            _clinicServices = clinicServices;
+            _serviceServices = serviceServices;
+            _clinicServiceServices = clinicServiceServices;
         }
 
         public async Task<IActionResult> Index()
@@ -61,6 +70,45 @@ namespace ClinicManagement.Controllers
             return View(model);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetServicesByClinic(int clinicId)
+        {
+            if (clinicId <= 0)
+                return BadRequest();
+
+            var services = await _clinicServiceServices
+                .GetActiveServicesByClinicIdAsync(clinicId);
+
+            var result = services
+                .Select(ServiceMapper.ToOption)
+                .ToList();
+
+            return Json(result);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetVeterinariansByClinicAndService(
+            int clinicId,
+            int serviceId)
+        {
+            if (clinicId <= 0 || serviceId <= 0)
+                return BadRequest();
+
+            var veterinarians =
+                await _veterinarianServices
+                    .GetVeterinariansByClinicAndServiceAsync(
+                        clinicId,
+                        serviceId
+                    );
+
+            var result = veterinarians
+                .Select(VeterinarianMapper.ToOption)
+                .ToList();
+
+            return Json(result);
+        }
+
 
         // Kullanıcının giriş yapan hesabının Id bilgisini alır.
         private int? GetCurrentUserId()
@@ -91,27 +139,6 @@ namespace ClinicManagement.Controllers
 
             return View(model);
         }
-
-
-        // Hizmet seçildikten sonra uygun veterinerleri getirir.
-        [HttpGet]
-        public async Task<IActionResult> GetVeterinariansByService(
-            int serviceId)
-        {
-            if (serviceId <= 0)
-                return BadRequest();
-
-            var veterinarians =
-                await _veterinarianServices
-                    .GetVeterinariansByServiceAsync(serviceId);
-
-            var result = veterinarians
-                .Select(VeterinarianMapper.ToOption)
-                .ToList();
-
-            return Json(result);
-        }
-
 
         // Randevu talebini oluşturur.
         [HttpPost]
@@ -160,7 +187,7 @@ namespace ClinicManagement.Controllers
                     string.Empty,
                     "Randevu oluşturulamadı. Seçtiğiniz saat dolmuş veya seçimleriniz geçersiz olabilir.");
 
-                model.CurrentStep = 2;
+                model.CurrentStep = 3;
 
                 await PopulateCreateViewModel(model, userId.Value);
 
@@ -176,10 +203,13 @@ namespace ClinicManagement.Controllers
 
         // ViewModel içerisinde gösterilecek verileri hazırlar.
         private async Task PopulateCreateViewModel(
-            CreateAppointmentViewModel model,
-            int userId)
+             CreateAppointmentViewModel model,
+             int userId)
         {
-            // Kullanıcının kendi hayvanları
+            model.Services = new(); 
+            model.Veterinarians = new();
+            model.Services = new();
+
             var animals =
                 await _animalServices.GetUserAnimalsByIdAsync(userId);
 
@@ -188,23 +218,34 @@ namespace ClinicManagement.Controllers
                 .ToList();
 
 
-            // Aktif hizmetler
-            var services =
-                await _appointmentServices.GetActiveServicesAsync();
+            var clinics =
+                await _clinicServices.GetAllClinicsAsync();
 
-            model.Services = services
-                .Select(ServiceMapper.ToOption)
+            model.Clinics = clinics
+                .Select(ClinicMapper.ToOption)
                 .ToList();
 
+            if (model.ClinicId.HasValue)
+            {
+                var services =
+                    await _clinicServiceServices
+                        .GetActiveServicesByClinicIdAsync(
+                            model.ClinicId.Value
+                        );
 
-            // Modelde önceden bir hizmet seçilmişse
-            // o hizmeti veren veterinerleri de yükle.
-            if (model.ServiceId.HasValue)
+                model.Services = services
+                    .Select(ServiceMapper.ToOption)
+                    .ToList();
+            }
+
+            if (model.ClinicId.HasValue && model.ServiceId.HasValue)
             {
                 var veterinarians =
                     await _veterinarianServices
-                        .GetVeterinariansByServiceAsync(
-                            model.ServiceId.Value);
+                        .GetVeterinariansByClinicAndServiceAsync(
+                            model.ClinicId.Value,
+                            model.ServiceId.Value
+                        );
 
                 model.Veterinarians = veterinarians
                     .Select(VeterinarianMapper.ToOption)

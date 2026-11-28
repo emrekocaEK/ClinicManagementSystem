@@ -2,16 +2,21 @@
 
 namespace ClinicManagement.DTOs
 {
-    // sadece ilk kısmı yapay zekadan oluşturulmuştur. örnek olması adına
+    
     public class CreateAppointmentRequestDto
     {
-        [Required]
+        [Range(1, int.MaxValue)]
         public int AnimalId { get; set; }
-        [Required]
+
+        [Range(1, int.MaxValue)]
+        public int ClinicId { get; set; }
+
+        [Range(1, int.MaxValue)]
         public int VeterinarianId { get; set; }
-        [Required]
+
+        [Range(1, int.MaxValue)]
         public int ServiceId { get; set; }
-        [Required]
+
         public DateTime StartAt { get; set; }
     }
 

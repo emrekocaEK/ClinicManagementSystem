@@ -115,6 +115,5 @@ namespace ClinicManagement.Services
             return result > 0;
         }
 
-
     }
 }

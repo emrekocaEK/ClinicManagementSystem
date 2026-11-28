@@ -28,6 +28,9 @@ namespace ClinicManagement.Models
         public string? ExaminationNote { get; set; }
         public string? RejectReason { get; set; }
 
+        public int ClinicId { get; set; }
+        public Clinic Clinic { get; set; } = null!;
+
         public AppointmentStateEnum State { get; set; }
             = AppointmentStateEnum.Pending;
     }

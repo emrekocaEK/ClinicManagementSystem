@@ -4,52 +4,50 @@
     const breedSelect = document.getElementById("BreedId");
 
     if (!speciesSelect || !breedSelect) {
+        console.error("Species veya Breed dropdown bulunamadı.");
         return;
     }
 
-    const placeholder = breedSelect.querySelector('option[value=""]');
 
-    // Sayfa ilk açıldığında bütün ırkları bir kez hafızaya al.
-    const allBreedOptions = Array.from(
+    // 1. Bütün ırkları sayfa açılırken hafızaya al.
+    const allBreeds = Array.from(
         breedSelect.querySelectorAll("option[data-species-id]")
-    ).map(option => {
-        const clone = option.cloneNode(true);
-        clone.selected = false;
-        return clone;
-    });
+    ).map(option => ({
+        id: option.value,
+        name: option.textContent.trim(),
+        speciesId: Number(option.dataset.speciesId)
+    }));
 
-    // POST hatasıyla sayfa geri açılmışsa seçili ırkı koru.
+
+    // Sayfa ilk açıldığında seçili olan ırkı sakla.
     const initialBreedId = breedSelect.value;
 
 
+    // 2. Irk listesini seçilen türe göre filtrele.
     function filterBreeds(clearSelection = false) {
 
-        const selectedSpeciesId = speciesSelect.value;
+        const selectedSpeciesId = Number(speciesSelect.value);
 
-        // Tür değiştiyse eski ırk seçimini temizle.
         const previousBreedId = clearSelection
             ? ""
-            : breedSelect.value || initialBreedId;
-
-
-        // Eski option'ları kaldır.
-        breedSelect.querySelectorAll("option[data-species-id]")
-            .forEach(option => option.remove());
+            : (breedSelect.value || initialBreedId);
 
 
         // Seçilen türe ait ırkları bul.
-        const filteredBreeds = allBreedOptions.filter(option =>
-            option.dataset.speciesId === selectedSpeciesId
+        const filteredBreeds = allBreeds.filter(breed =>
+            breed.speciesId === selectedSpeciesId
         );
 
 
-        // Uygun ırkları dropdown'a ekle.
-        filteredBreeds.forEach(option => {
-            breedSelect.add(option.cloneNode(true));
-        });
+        // Dropdown'u temizle.
+        breedSelect.replaceChildren();
 
 
-        // Placeholder metnini güncelle.
+        // Placeholder oluştur.
+        const placeholder = document.createElement("option");
+
+        placeholder.value = "";
+
         if (!selectedSpeciesId) {
             placeholder.textContent = "Önce tür seçiniz";
         }
@@ -60,30 +58,57 @@
             placeholder.textContent = "Irk seçiniz";
         }
 
+        breedSelect.appendChild(placeholder);
 
-        // Uygun ırk yoksa dropdown'u devre dışı bırak.
+
+        // Filtrelenen ırkları ekle.
+        filteredBreeds.forEach(breed => {
+
+            const option = document.createElement("option");
+
+            option.value = breed.id;
+            option.textContent = breed.name;
+
+            option.dataset.speciesId = breed.speciesId;
+
+            breedSelect.appendChild(option);
+
+        });
+
+
+        // Yalnızca tür seçilmemişse veya ırk yoksa devre dışı bırak.
         breedSelect.disabled =
             !selectedSpeciesId || filteredBreeds.length === 0;
 
 
-        // Önceki seçili ırk hâlâ geçerliyse koru.
+        // Önceden seçilmiş ırk hâlâ geçerliyse koru.
         const selectedBreedExists = filteredBreeds.some(
-            option => option.value === previousBreedId
+            breed => breed.id === previousBreedId
         );
 
         breedSelect.value = selectedBreedExists
             ? previousBreedId
             : "";
+
+
+        // Kontrol amaçlı.
+        console.log({
+            selectedSpeciesId,
+            totalBreeds: allBreeds.length,
+            filteredBreeds: filteredBreeds.length,
+            disabled: breedSelect.disabled
+        });
+
     }
 
 
-    // Tür değiştiğinde filtrele ve eski ırkı temizle.
+    // 3. Tür değişince ırk seçimini temizle ve filtrele.
     speciesSelect.addEventListener("change", function () {
         filterBreeds(true);
     });
 
 
-    // Sayfa ilk açıldığında da filtreleme yap.
+    // 4. İlk açılışta filtrelemeyi gerçekleştir.
     filterBreeds();
 
 });

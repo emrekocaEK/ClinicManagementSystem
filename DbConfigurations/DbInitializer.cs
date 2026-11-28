@@ -2,6 +2,7 @@
 using ClinicManagement.Definitions;
 using ClinicManagement.Enums;
 using ClinicManagement.Models;
+using ClinicManagement.Utility;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagement.DbConfigurations
@@ -67,6 +68,9 @@ namespace ClinicManagement.DbConfigurations
             await SeedProfessionsAsync();
             await SeedSpeciesAndBreedsAsync();
             await SeedServicesAsync();
+            await SeedClinicAsync();
+            await AddServicesToAllClinicAsync();
+            await SeedVeterinariansAsync();
         }
 
         //public enum UserRoleEnum
@@ -101,20 +105,45 @@ namespace ClinicManagement.DbConfigurations
             return result > 0;
         }
 
-        private async Task SeedProfessionsAsync()
+        public async Task SeedProfessionsAsync()
         {
-            
+            // Mevcut meslekleri getir.
+            var existingProfessionNames = (await _context.Professions
+                .Select(x => x.Name)
+                .ToListAsync())
+                .Select(x => x.Trim())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+
+            // Eksik meslekleri oluştur.
+            var newProfessions = new List<Profession>();
+
+            foreach (var professionName in ProfessionCatalog.Professions)
+            {
+                string name = professionName.Trim();
+
+                if (!existingProfessionNames.Add(name))
+                    continue;
+
+                newProfessions.Add(new Profession
+                {
+                    Name = name
+                });
+            }
+
+
+            // Toplu olarak veritabanına ekle.
+            if (newProfessions.Count == 0)
+                return;
+
+            _context.Professions.AddRange(newProfessions);
+
+            await _context.SaveChangesAsync();
         }
 
-
-        // Bu kısım yapay zekadan alınmıştır. En son gelip bu kısma öğrenmek amacıyla bakılıp sıfırdan yazılacaktır. 
         public async Task SeedSpeciesAndBreedsAsync()
         {
-            // 1. Species - Breed eşleştirmeleri
             var breedMap = AnimalCatalog.BreedsBySpecies;
-
-
-            // 2. Önce Species kayıtlarını oluştur.
 
             var existingSpeciesNames = (await _context.Species
                 .Select(x => x.Name)
@@ -132,11 +161,7 @@ namespace ClinicManagement.DbConfigurations
                 }
             }
 
-            // Species kayıtlarını veritabanına gönder.
             await _context.SaveChangesAsync();
-
-
-            // 3. Species kayıtlarını isim ve ID eşleşmesiyle al.
 
             var speciesRecords = await _context.Species
                 .AsNoTracking()
@@ -149,9 +174,6 @@ namespace ClinicManagement.DbConfigurations
                     x => x.First().Id,
                     StringComparer.OrdinalIgnoreCase
                 );
-
-
-            // 4. Mevcut Breed kayıtlarını al.
 
             var existingBreeds = await _context.Breeds
                 .Select(x => new
@@ -166,12 +188,8 @@ namespace ClinicManagement.DbConfigurations
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 
-            // 5. Breed kayıtlarını oluştur.
-
             foreach (var (speciesName, breeds) in breedMap)
             {
-                // speciesName -> string
-                // breeds -> IReadOnlyList<string>
 
                 if (!speciesIdMap.TryGetValue(speciesName, out int speciesId))
                 {
@@ -195,14 +213,12 @@ namespace ClinicManagement.DbConfigurations
                 }
             }
 
-            // Bütün Breed kayıtlarını kaydet.
             await _context.SaveChangesAsync();
         }
 
         private async Task SeedServicesAsync()
         {
 
-            // Veritabanında mevcut hizmet isimlerini al.
             var existingNames = await _context.Services
                 .Select(x => x.Name)
                 .ToListAsync();
@@ -212,7 +228,6 @@ namespace ClinicManagement.DbConfigurations
                 StringComparer.OrdinalIgnoreCase
             );
 
-            // Yalnızca mevcut olmayan hizmetleri ekle.
             foreach (var service in defaultServices)
             {
                 if (serviceNames.Add(service.Name))
@@ -227,6 +242,279 @@ namespace ClinicManagement.DbConfigurations
             }
         }
 
+        private async Task SeedClinicAsync()
+        {
+            // ilk varolan kayıtların sadece isimlerini çekiyoruz aynılarını eklememek için.
+
+            var existingClinicNames =  (await _context.Clinics.Select(x=> x.Name).ToListAsync())
+                .Select(x=>x.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var (clinicName, clinicData) in ClinicCatalog.Clinics)
+            {
+                string name = clinicName.Trim();
+
+                // Klinik zaten varsa ekleme.
+                if (!existingClinicNames.Add(name))
+                    continue;
+
+                Clinic clinic = new Clinic
+                {
+                    Name = name,
+                    Location = clinicData.Location,
+                    Description = clinicData.Description,
+                    ContactAddress = clinicData.ContactAddress,
+                    Telephone = clinicData.Telephone
+                };
+
+                _context.Clinics.Add(clinic);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        private async Task AddServicesToAllClinicAsync()
+        {
+            List<int> allServicesIds = await _context.Services.Where(x => x.IsActive).Select(x => x.Id).ToListAsync();
+            List<int> allClinicsIds = await _context.Clinics.Select(x=> x.Id).ToListAsync();
+
+
+            // 3. Mevcut klinik-hizmet ilişkilerini al.
+            var existingRelations = (await _context.ClinicServices
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.ClinicId,
+                    x.ServiceId
+                })
+                .ToListAsync())
+                .Select(x => (x.ClinicId, x.ServiceId))
+                .ToHashSet();
+
+
+            // 4. Eksik ilişkileri oluştur.
+            var newRelations = new List<ClinicService>();
+
+            foreach (var clinicId in allClinicsIds)
+            {
+                foreach (var serviceId in allServicesIds)
+                {
+                    // İlişki zaten varsa atla.
+                    if (!existingRelations.Add((clinicId, serviceId)))
+                        continue;
+
+                    newRelations.Add(new ClinicService
+                    {
+                        ClinicId = clinicId,
+                        ServiceId = serviceId
+                    });
+                }
+            }
+
+
+            // 5. Bütün yeni ilişkileri toplu kaydet.
+            if (newRelations.Count == 0)
+                return;
+
+            _context.ClinicServices.AddRange(newRelations);
+
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task SeedVeterinariansAsync()
+        {
+            var veterinarianSeeds = VeterinarianCatalog.Veterinarians;
+
+            var clinics = await _context.Clinics
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+
+            if (clinics.Count < veterinarianSeeds.Count)
+            {
+                throw new InvalidOperationException(
+                    "Veteriner seed işlemi için yeterli klinik bulunamadı."
+                );
+            }
+
+            var veterinarianRole = await _context.Roles
+                .FirstOrDefaultAsync(x => x.Name == "Veterinarian");
+
+            if (veterinarianRole == null)
+            {
+                throw new InvalidOperationException(
+                    "Veterinarian rolü bulunamadı."
+                );
+            }
+
+            var professions = await _context.Professions
+                .AsNoTracking()
+                .ToListAsync();
+
+            if (professions.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "Profession kayıtları bulunamadı. Önce Profession seed çalıştırılmalı."
+                );
+            }
+
+            var serviceIds = await _context.Services
+                .Select(x => x.Id)
+                .ToListAsync();
+
+            if (serviceIds.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    "Service kayıtları bulunamadı."
+                );
+            }
+
+            var seedEmails = veterinarianSeeds
+                .Select(x => x.Email)
+                .ToArray();
+
+            var existingUsers = await _context.Users
+                .Where(x => seedEmails.Contains(x.Email))
+                .ToListAsync();
+
+            var userMap = existingUsers.ToDictionary(
+                x => x.Email.Trim().ToUpperInvariant()
+            );
+
+
+            foreach (var seed in veterinarianSeeds)
+            {
+                string emailKey = seed.Email.Trim().ToUpperInvariant();
+
+                if (userMap.ContainsKey(emailKey))
+                    continue;
+
+                User newUser = new User
+                {
+                    Name = seed.Name,
+                    Surname = seed.Surname,
+                    Email = seed.Email,
+                    Password = HashUtility.hashPassword(seed.Password),
+                    PhoneNumber = seed.PhoneNumber,
+                    RoleId = veterinarianRole.Id,
+                    IsActivate = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.Users.Add(newUser);
+
+                userMap.Add(emailKey, newUser);
+            }
+
+            await _context.SaveChangesAsync();
+
+            var userIds = userMap.Values
+                .Select(x => x.Id)
+                .ToList();
+
+            var existingVeterinarians = await _context.Veterinarians
+                .Where(x => userIds.Contains(x.UserId))
+                .ToDictionaryAsync(x => x.UserId);
+
+            var veterinarians = new List<Veterinarian>();
+
+
+            for (int i = 0; i < veterinarianSeeds.Count; i++)
+            {
+                var seed = veterinarianSeeds[i];
+
+                string emailKey = seed.Email.Trim().ToUpperInvariant();
+
+                User user = userMap[emailKey];
+
+                if (user.RoleId != veterinarianRole.Id)
+                {
+                    throw new InvalidOperationException(
+                        $"{seed.Email} hesabı Veterinarian rolüne sahip değil."
+                    );
+                }
+
+                if (existingVeterinarians.TryGetValue(user.Id, out var existingVet))
+                {
+                    veterinarians.Add(existingVet);
+                    continue;
+                }
+
+                var profession = professions[
+                    Random.Shared.Next(professions.Count)
+                ];
+
+                var clinic = clinics[i];
+
+                Veterinarian newVeterinarian = new Veterinarian
+                {
+                    UserId = user.Id,
+
+                    FullName = $"{user.Name} {user.Surname}",
+
+                    ProfessionId = profession.Id,
+
+                    ProfessionName = profession.Name,
+
+                    LicenseNumber = seed.LicenseNumber,
+
+                    ClinicId = clinic.Id
+                };
+
+                _context.Veterinarians.Add(newVeterinarian);
+
+                veterinarians.Add(newVeterinarian);
+            }
+
+            await _context.SaveChangesAsync();
+
+            var veterinarianIds = veterinarians
+                .Select(x => x.Id)
+                .ToList();
+
+            var existingRelations = (await _context.VeterinarianServices
+                .Where(x => veterinarianIds.Contains(x.VeterinarianId))
+                .Select(x => new
+                {
+                    x.VeterinarianId,
+                    x.ServiceId
+                })
+                .ToListAsync())
+                .Select(x => (x.VeterinarianId, x.ServiceId))
+                .ToHashSet();
+
+
+            var newRelations = new List<VeterinarianService>();
+
+
+            foreach (var veterinarian in veterinarians)
+            {
+                foreach (var serviceId in serviceIds)
+                {
+                    var relationKey = (
+                        veterinarian.Id,
+                        serviceId
+                    );
+
+                    // Mevcut ilişki varsa atla.
+                    if (!existingRelations.Add(relationKey))
+                        continue;
+
+                    newRelations.Add(new VeterinarianService
+                    {
+                        VeterinarianId = veterinarian.Id,
+                        ServiceId = serviceId
+                    });
+                }
+            }
+
+
+            if (newRelations.Count > 0)
+            {
+                _context.VeterinarianServices.AddRange(newRelations);
+
+                await _context.SaveChangesAsync();
+            }
+        }
 
     }
 }

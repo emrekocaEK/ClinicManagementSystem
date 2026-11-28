@@ -69,6 +69,9 @@ namespace ClinicManagement.Migrations
                     b.Property<int>("AnimalId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -102,6 +105,8 @@ namespace ClinicManagement.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AnimalId");
+
+                    b.HasIndex("ClinicId");
 
                     b.HasIndex("ServiceId");
 
@@ -169,6 +174,30 @@ namespace ClinicManagement.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Clinics");
+                });
+
+            modelBuilder.Entity("ClinicManagement.Models.ClinicService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("ClinicId", "ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("ClinicServices");
                 });
 
             modelBuilder.Entity("ClinicManagement.Models.Profession", b =>
@@ -483,6 +512,12 @@ namespace ClinicManagement.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ClinicManagement.Models.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ClinicManagement.Models.Service", "Service")
                         .WithMany()
                         .HasForeignKey("ServiceId")
@@ -496,6 +531,8 @@ namespace ClinicManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Animal");
+
+                    b.Navigation("Clinic");
 
                     b.Navigation("Service");
 
@@ -511,6 +548,25 @@ namespace ClinicManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Species");
+                });
+
+            modelBuilder.Entity("ClinicManagement.Models.ClinicService", b =>
+                {
+                    b.HasOne("ClinicManagement.Models.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ClinicManagement.Models.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Clinic");
+
+                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("ClinicManagement.Models.User", b =>

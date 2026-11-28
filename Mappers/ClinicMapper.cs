@@ -66,5 +66,18 @@ namespace ClinicManagement.Mappers
                 Telephone = model.Telephone
             };
         }
+
+        public static OptionClinicViewModel ToOption(Clinic clinic)
+        {
+            return new OptionClinicViewModel
+            {
+                Id = clinic.Id,
+                Name = clinic.Name,
+                Location = clinic.Location,
+                ContactAddress = clinic.ContactAddress
+            };
+        }
+
+
     }
 }

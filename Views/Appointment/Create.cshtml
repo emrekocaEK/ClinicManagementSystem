@@ -7,7 +7,8 @@
 
 <div class="appointment-page"
      id="appointmentWizard"
-     data-veterinarian-url="@Url.Action("GetVeterinariansByService", "Appointment")">
+     data-services-url="@Url.Action("GetServicesByClinic", "Appointment")"
+     data-veterinarian-url="@Url.Action("GetVeterinariansByClinicAndService", "Appointment")">
 
     <form asp-controller="Appointment"
           asp-action="Create"
@@ -22,7 +23,8 @@
 
         <div class="appointment-wizard">
 
-            <!-- BAŞLIK -->
+            <!-- HEADER -->
+
             <div class="wizard-header">
 
                 <span class="wizard-eyebrow">
@@ -39,6 +41,7 @@
 
 
             <!-- PROGRESS -->
+
             <div class="wizard-progress">
 
                 <div class="wizard-progress-track">
@@ -48,6 +51,7 @@
                 </div>
 
                 <div class="wizard-step-labels">
+
                     <span class="wizard-step-label active"
                           data-step-label="0">
                         Hayvan
@@ -55,22 +59,30 @@
 
                     <span class="wizard-step-label"
                           data-step-label="1">
-                        Hizmet
+                        Klinik
                     </span>
 
                     <span class="wizard-step-label"
                           data-step-label="2">
+                        Hizmet
+                    </span>
+
+                    <span class="wizard-step-label"
+                          data-step-label="3">
                         Veteriner ve Saat
                     </span>
+
                 </div>
 
             </div>
 
 
             <!-- VALIDATION -->
+
             <div asp-validation-summary="ModelOnly"
                  class="wizard-validation">
             </div>
+
 
             <!-- SUCCESS -->
             @if (TempData["SuccessMessage"] != null)
@@ -81,21 +93,23 @@
             }
 
 
-            <!-- =========================
+            <!-- =================================
                  STEP 1: ANIMAL
-            ========================== -->
+            ================================== -->
 
-            <section class="wizard-step" data-step="0">
+            <section class="wizard-step"
+                     data-step="0">
 
                 <div class="wizard-section-heading">
+
                     <span class="wizard-number">01</span>
 
                     <div>
                         <h2>Hangi hayvan için randevu alıyorsunuz?</h2>
                         <p>Kayıtlı hayvanlarınızdan birini seçin.</p>
                     </div>
-                </div>
 
+                </div>
 
                 @if (Model.Animals.Any())
                 {
@@ -120,13 +134,10 @@
 
                                     <div class="choice-card-content">
                                         <h3>@animal.Name</h3>
-
                                         <p>Kayıtlı hayvanınız</p>
                                     </div>
 
-                                    <span class="choice-check">
-                                        ✓
-                                    </span>
+                                    <span class="choice-check">✓</span>
 
                                 </label>
 
@@ -138,6 +149,7 @@
                 else
                 {
                     <div class="wizard-empty">
+
                         <h3>Henüz kayıtlı hayvanınız yok.</h3>
 
                         <p>
@@ -150,13 +162,13 @@
                            class="wizard-primary-link">
                             Hayvan Ekle
                         </a>
+
                     </div>
                 }
 
                 <span asp-validation-for="AnimalId"
                       class="field-validation">
                 </span>
-
 
                 <div class="wizard-actions">
                     <span></span>
@@ -172,64 +184,62 @@
             </section>
 
 
-            <!-- =========================
-                 STEP 2: SERVICE
-            ========================== -->
+            <!-- =================================
+                 STEP 2: CLINIC
+            ================================== -->
 
             <section class="wizard-step"
                      data-step="1"
                      hidden>
 
                 <div class="wizard-section-heading">
+
                     <span class="wizard-number">02</span>
 
                     <div>
-                        <h2>Hangi hizmeti almak istiyorsunuz?</h2>
-                        <p>Size uygun hizmeti seçin.</p>
+                        <h2>Hangi kliniği tercih ediyorsunuz?</h2>
+                        <p>Adres bilgilerini inceleyerek size uygun kliniği seçin.</p>
                     </div>
+
                 </div>
 
-
-                @if (Model.Services.Any())
+                @if (Model.Clinics.Any())
                 {
-                    <div class="selection-grid service-grid">
+                    <div class="selection-grid clinic-grid"
+                         id="clinicList">
 
-                        @foreach (var service in Model.Services)
+                        @foreach (var clinic in Model.Clinics)
                         {
                             <div class="selection-item">
 
-                                <input asp-for="ServiceId"
+                                <input asp-for="ClinicId"
                                        type="radio"
-                                       value="@service.Id"
-                                       id="service-@service.Id"
-                                       class="choice-radio service-radio" />
+                                       value="@clinic.Id"
+                                       id="clinic-@clinic.Id"
+                                       class="choice-radio clinic-radio" />
 
-                                <label for="service-@service.Id"
-                                       class="choice-card service-card">
+                                <label for="clinic-@clinic.Id"
+                                       class="choice-card clinic-card">
 
-                                    <div class="service-card-content">
+                                    <div class="choice-card-icon">
+                                        <span>🏥</span>
+                                    </div>
 
-                                        <h3>@service.Name</h3>
+                                    <div class="choice-card-content">
 
-                                        <p>
-                                            @service.Description
+                                        <h3>@clinic.Name</h3>
+
+                                        <p class="clinic-location">
+                                            @clinic.Location
                                         </p>
 
-                                        <div class="service-details">
-                                            <span>
-                                                @service.Duration dakika
-                                            </span>
-
-                                            <strong>
-                                                @service.Price.ToString("N2") ₺
-                                            </strong>
-                                        </div>
+                                        <p class="clinic-address">
+                                            @clinic.ContactAddress
+                                        </p>
 
                                     </div>
 
-                                    <span class="choice-check">
-                                        ✓
-                                    </span>
+                                    <span class="choice-check">✓</span>
 
                                 </label>
 
@@ -241,15 +251,20 @@
                 else
                 {
                     <div class="wizard-empty">
-                        <h3>Şu anda aktif hizmet bulunmuyor.</h3>
-                        <p>Lütfen daha sonra tekrar deneyin.</p>
+
+                        <h3>Henüz kayıtlı klinik bulunmuyor.</h3>
+
+                        <p>
+                            Şu anda randevu oluşturabileceğiniz
+                            bir klinik bulunmuyor.
+                        </p>
+
                     </div>
                 }
 
-                <span asp-validation-for="ServiceId"
+                <span asp-validation-for="ClinicId"
                       class="field-validation">
                 </span>
-
 
                 <div class="wizard-actions">
 
@@ -271,25 +286,125 @@
             </section>
 
 
-            <!-- =========================
-                 STEP 3: VETERINARIAN
-            ========================== -->
+            <!-- =================================
+                 STEP 3: SERVICE
+            ================================== -->
 
             <section class="wizard-step"
                      data-step="2"
                      hidden>
 
                 <div class="wizard-section-heading">
+
                     <span class="wizard-number">03</span>
 
                     <div>
-                        <h2>Veterinerinizi ve randevu zamanını seçin.</h2>
-                        <p>Seçtiğiniz hizmeti veren veterinerler aşağıda listelenir.</p>
+                        <h2>Hangi hizmeti almak istiyorsunuz?</h2>
+                        <p>Seçtiğiniz klinikte sunulan hizmetlerden birini seçin.</p>
                     </div>
+
                 </div>
 
+                <div class="selection-grid service-grid"
+                     id="serviceList">
 
-                <h3 class="wizard-subtitle">Veteriner seçimi</h3>
+                    @if (Model.Services.Any())
+                    {
+                        @foreach (var service in Model.Services)
+                        {
+                            <div class="selection-item">
+
+                                <input asp-for="ServiceId"
+                                       type="radio"
+                                       value="@service.Id"
+                                       id="service-@service.Id"
+                                       class="choice-radio service-radio" />
+
+                                <label for="service-@service.Id"
+                                       class="choice-card service-card">
+
+                                    <div class="service-card-content">
+
+                                        <h3>@service.Name</h3>
+
+                                        <p>@service.Description</p>
+
+                                        <div class="service-details">
+
+                                            <span>
+                                                @service.Duration dakika
+                                            </span>
+
+                                            <strong>
+                                                @service.Price.ToString("N2") ₺
+                                            </strong>
+
+                                        </div>
+
+                                    </div>
+
+                                    <span class="choice-check">✓</span>
+
+                                </label>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="wizard-hint" id="serviceEmptyMessage">
+                            Hizmetleri görüntülemek için bir klinik seçin.
+                        </p>
+                    }
+
+                </div>
+
+                <span asp-validation-for="ServiceId"
+                      class="field-validation">
+                </span>
+
+                <div class="wizard-actions">
+
+                    <button type="button"
+                            class="wizard-button wizard-back"
+                            data-prev>
+                        ← Geri
+                    </button>
+
+                    <button type="button"
+                            class="wizard-button wizard-next"
+                            data-next>
+                        Devam Et
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 STEP 4: VETERINARIAN AND TIME
+            ================================== -->
+
+            <section class="wizard-step"
+                     data-step="3"
+                     hidden>
+
+                <div class="wizard-section-heading">
+
+                    <span class="wizard-number">04</span>
+
+                    <div>
+                        <h2>Veterinerinizi ve randevu zamanını seçin.</h2>
+                        <p>Seçtiğiniz klinikte hizmet veren veterinerler aşağıda listelenir.</p>
+                    </div>
+
+                </div>
+
+                <h3 class="wizard-subtitle">
+                    Veteriner seçimi
+                </h3>
 
                 <div class="selection-grid veterinarian-grid"
                      id="veterinarianList">
@@ -344,6 +459,8 @@
                 </span>
 
 
+                <!-- DATE -->
+
                 <div class="wizard-date-area">
 
                     <h3 class="wizard-subtitle">
@@ -365,6 +482,8 @@
 
                 </div>
 
+
+                <!-- ACTIONS -->
 
                 <div class="wizard-actions">
 
@@ -389,3 +508,9 @@
     </form>
 
 </div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

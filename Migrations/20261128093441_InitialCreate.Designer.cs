@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ClinicManagement.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261126054042_InitialCreate")]
+    [Migration("20261128093441_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -34,7 +34,7 @@ namespace ClinicManagement.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Birth")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("date");
 
                     b.Property<int>("BreedId")
                         .HasColumnType("integer");
@@ -72,6 +72,9 @@ namespace ClinicManagement.Migrations
                     b.Property<int>("AnimalId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -106,6 +109,8 @@ namespace ClinicManagement.Migrations
 
                     b.HasIndex("AnimalId");
 
+                    b.HasIndex("ClinicId");
+
                     b.HasIndex("ServiceId");
 
                     b.HasIndex("VeterinarianId");
@@ -130,10 +135,10 @@ namespace ClinicManagement.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
-
                     b.HasIndex("SpeciesId");
+
+                    b.HasIndex("Name", "SpeciesId")
+                        .IsUnique();
 
                     b.ToTable("Breeds");
                 });
@@ -486,6 +491,12 @@ namespace ClinicManagement.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ClinicManagement.Models.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ClinicManagement.Models.Service", "Service")
                         .WithMany()
                         .HasForeignKey("ServiceId")
@@ -499,6 +510,8 @@ namespace ClinicManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Animal");
+
+                    b.Navigation("Clinic");
 
                     b.Navigation("Service");
 

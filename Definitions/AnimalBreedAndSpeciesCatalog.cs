@@ -8,7 +8,10 @@
             new Dictionary<string, IReadOnlyList<string>>(
                 StringComparer.OrdinalIgnoreCase)
             {
-                ["Other"] = Array.Empty<string>(),
+                ["Other"] = 
+                [
+                "Other"
+                ],
 
                 ["Cat"] =
                 [

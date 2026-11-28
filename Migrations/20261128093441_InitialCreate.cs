@@ -212,7 +212,7 @@ namespace ClinicManagement.Migrations
                     Name = table.Column<string>(type: "text", nullable: false),
                     BreedId = table.Column<int>(type: "integer", nullable: false),
                     SpeciesId = table.Column<int>(type: "integer", nullable: false),
-                    Birth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Birth = table.Column<DateTime>(type: "date", nullable: false),
                     Weight = table.Column<float>(type: "real", nullable: false)
                 },
                 constraints: table =>
@@ -271,6 +271,7 @@ namespace ClinicManagement.Migrations
                     PriceAtBooking = table.Column<float>(type: "real", nullable: false),
                     ExaminationNote = table.Column<string>(type: "text", nullable: true),
                     RejectReason = table.Column<string>(type: "text", nullable: true),
+                    ClinicId = table.Column<int>(type: "integer", nullable: false),
                     State = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -280,6 +281,12 @@ namespace ClinicManagement.Migrations
                         name: "FK_Appointments_Animals_AnimalId",
                         column: x => x.AnimalId,
                         principalTable: "Animals",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Appointments_Clinics_ClinicId",
+                        column: x => x.ClinicId,
+                        principalTable: "Clinics",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -334,6 +341,11 @@ namespace ClinicManagement.Migrations
                 column: "AnimalId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Appointments_ClinicId",
+                table: "Appointments",
+                column: "ClinicId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Appointments_ServiceId",
                 table: "Appointments",
                 column: "ServiceId");
@@ -344,9 +356,9 @@ namespace ClinicManagement.Migrations
                 column: "VeterinarianId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Breeds_Name",
+                name: "IX_Breeds_Name_SpeciesId",
                 table: "Breeds",
-                column: "Name",
+                columns: new[] { "Name", "SpeciesId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

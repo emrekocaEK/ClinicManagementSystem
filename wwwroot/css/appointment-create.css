@@ -420,6 +420,29 @@
     font-size: 13px;
 }
 
+/* CLINIC CARDS */
+
+.clinic-card {
+    min-height: 145px;
+    align-items: flex-start;
+}
+
+    .clinic-card .choice-card-content {
+        min-width: 0;
+    }
+
+.clinic-location {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.clinic-address {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-light);
+    overflow-wrap: anywhere;
+}
+
 
 /* JS hidden attribute */
 
