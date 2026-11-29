@@ -68,9 +68,12 @@ namespace ClinicManagement.DbConfigurations
             await SeedProfessionsAsync();
             await SeedSpeciesAndBreedsAsync();
             await SeedServicesAsync();
+
             await SeedClinicAsync();
             await AddServicesToAllClinicAsync();
+
             await SeedVeterinariansAsync();
+            await SeedVeterinarianAvailabilitiesAsync();
         }
 
         //public enum UserRoleEnum
@@ -514,6 +517,54 @@ namespace ClinicManagement.DbConfigurations
 
                 await _context.SaveChangesAsync();
             }
+        }
+
+
+        private async Task SeedVeterinarianAvailabilitiesAsync()
+        {
+            var veterinarians = await _context.Veterinarians
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+
+            var veterinariansWithAvailability = await _context.VeterinarianAvailabilities
+                .Select(x => x.VeterinarianId)
+                .Distinct()
+                .ToHashSetAsync();
+
+            var schedules = new List<VeterinarianAvailability>();
+
+            for (int i = 0; i < veterinarians.Count; i++)
+            {
+                var veterinarian = veterinarians[i];
+
+                // Mevcut çalışma saatlerini değiştirme.
+                if (veterinariansWithAvailability.Contains(veterinarian.Id))
+                    continue;
+
+                // Veterinerlere sırayla çalışma programı ata.
+                var schedule = VeterinarianAvailabilityCatalog.Schedules[
+                    i % VeterinarianAvailabilityCatalog.Schedules.Count
+                ];
+
+                foreach (var item in schedule)
+                {
+                    schedules.Add(new VeterinarianAvailability
+                    {
+                        VeterinarianId = veterinarian.Id,
+                        DayOfWeek = item.DayOfWeek,
+                        StartTime = item.StartTime,
+                        EndTime = item.EndTime,
+                        IsActive = true
+                    });
+                }
+            }
+
+            if (schedules.Count == 0)
+                return;
+
+            await _context.VeterinarianAvailabilities.AddRangeAsync(schedules);
+
+            await _context.SaveChangesAsync();
         }
 
     }

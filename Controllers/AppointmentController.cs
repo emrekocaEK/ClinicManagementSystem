@@ -1,18 +1,19 @@
 ﻿using ClinicManagement.DTOs;
+using ClinicManagement.Enums;
 using ClinicManagement.Mapper;
 using ClinicManagement.Mappers;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 using ClinicManagement.ViewModels.Appointment;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace ClinicManagement.Controllers
 {
     public class AppointmentController : Controller
     {
-
-        private readonly ServiceServices _serviceServices;
+        private readonly VeterinarianAvailabilityServices _veterinarianAvailabilityServices;
         private readonly ClinicServices _clinicServices;
         private readonly AnimalServices _animalServices;
         private readonly AppointmentServices _appointmentServices;
@@ -27,15 +28,16 @@ namespace ClinicManagement.Controllers
             VaccinationRecordServices vaccinationRecordServices,
             ClinicServices clinicServices,
             ServiceServices serviceServices,
-            ClinicServiceServices clinicServiceServices)
+            ClinicServiceServices clinicServiceServices,
+            VeterinarianAvailabilityServices veterinarianAvailabilityServices)
         {
             _animalServices = animalServices;
             _appointmentServices = appointmentServices;
             _veterinarianServices = veterinarianServices;
             _vaccinationRecordServices = vaccinationRecordServices;
             _clinicServices = clinicServices;
-            _serviceServices = serviceServices;
             _clinicServiceServices = clinicServiceServices;
+            _veterinarianAvailabilityServices = veterinarianAvailabilityServices;
         }
 
         public async Task<IActionResult> Index()
@@ -70,7 +72,189 @@ namespace ClinicManagement.Controllers
             return View(model);
         }
 
+        private async Task<Veterinarian?> GetCurrentVeterinarianAsync()
+        {
+            string? userIdClaim =
+                User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                return null;
+
+            return await _veterinarianServices
+                .GetVeterinarianByUserIdAsync(userId);
+        }
+
         [HttpGet]
+        public async Task<IActionResult> Management()
+        {
+            var veterinarian = await GetCurrentVeterinarianAsync();
+
+            if (veterinarian == null)
+                return Forbid();
+
+            var appointments =
+                await _appointmentServices.GetAppointmentsByVeterinarianIdAsync(
+                    veterinarian.Id);
+
+            AppointmentManagementViewModel model = new()
+            {
+                ConfirmedAppointments = appointments
+                    .Where(x => x.State == AppointmentStateEnum.Confirmed)
+                    .Select(AppointmentMapper.ToVeterinarianManagementOption)
+                    .ToList(),
+
+                PendingAppointments = appointments
+                    .Where(x => x.State == AppointmentStateEnum.Pending)
+                    .Select(AppointmentMapper.ToVeterinarianManagementOption)
+                    .ToList(),
+
+                HistoryAppointments = appointments
+                    .Where(x =>
+                        x.State == AppointmentStateEnum.Rejected ||
+                        x.State == AppointmentStateEnum.Cancelled ||
+                        x.State == AppointmentStateEnum.Completed ||
+                        x.State == AppointmentStateEnum.NoShow)
+                    .OrderByDescending(x => x.StartAt)
+                    .Select(AppointmentMapper.ToVeterinarianManagementOption)
+                    .ToList()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Confirm(int id)
+        {
+            var veterinarian = await GetCurrentVeterinarianAsync();
+
+            if (veterinarian == null)
+                return Forbid();
+
+            bool result = await _appointmentServices
+                .ApproveAppointmentAsync(id, veterinarian.Id);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result ? "Randevu onaylandı." : "Randevu onaylanamadı.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reject(RejectAppointmentViewModel model)
+        {
+            var veterinarian = await GetCurrentVeterinarianAsync();
+
+            if (veterinarian == null)
+                return Forbid();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Reddetme bilgileri geçersiz.";
+                return RedirectToAction(nameof(Management));
+            }
+
+            RejectAppointmentDto dto = new()
+            {
+                Id = model.Id,
+                RejectReason = model.RejectReason
+            };
+
+            bool result = await _appointmentServices
+                .RejectAppointmentRequestAsync(dto, veterinarian.Id);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result ? "Randevu reddedildi." : "Randevu reddedilemedi.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Complete(ExaminationAppointmentViewModel model)
+        {
+            var veterinarian = await GetCurrentVeterinarianAsync();
+
+            if (veterinarian == null)
+                return Forbid();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Muayene bilgileri geçersiz.";
+                return RedirectToAction(nameof(Management));
+            }
+
+            ExaminationAppointmentDto dto = new()
+            {
+                Id = model.Id,
+                ExaminationNote = model.ExaminationNote
+            };
+
+            bool result = await _appointmentServices
+                .ExaminationAppointmentRequestAsync(dto, veterinarian.Id);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result ? "Muayene tamamlandı." : "Muayene tamamlanamadı.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            string? userIdClaim =
+                User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized();
+
+            bool result = await _appointmentServices
+                .CancelAppointmentAsync(id, userId);
+
+            if (result)
+                TempData["SuccessMessage"] = "Randevunuz başarıyla iptal edildi.";
+            else
+                TempData["ErrorMessage"] = "Randevu iptal edilemedi.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+    public async Task<IActionResult> GetAvailableTimeSlots(
+    int veterinarianId,
+    int serviceId,
+    string appointmentDate)
+    {
+        if (veterinarianId <= 0 || serviceId <= 0 ||
+            !DateOnly.TryParseExact(
+                appointmentDate,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateOnly date))
+        {
+            return BadRequest(new
+            {
+                success = false,
+                message = "Geçersiz randevu bilgileri."
+            });
+        }
+
+        var slots = await _veterinarianAvailabilityServices
+            .GetAvailableTimeSlotsAsync(veterinarianId, serviceId, date);
+
+        return Json(new
+        {
+            success = true,
+            slots
+        });
+    }
+
+    [HttpGet]
         public async Task<IActionResult> GetServicesByClinic(int clinicId)
         {
             if (clinicId <= 0)
@@ -203,12 +387,11 @@ namespace ClinicManagement.Controllers
 
         // ViewModel içerisinde gösterilecek verileri hazırlar.
         private async Task PopulateCreateViewModel(
-             CreateAppointmentViewModel model,
-             int userId)
+     CreateAppointmentViewModel model,
+     int userId)
         {
-            model.Services = new(); 
-            model.Veterinarians = new();
             model.Services = new();
+            model.Veterinarians = new();
 
             var animals =
                 await _animalServices.GetUserAnimalsByIdAsync(userId);
@@ -216,7 +399,6 @@ namespace ClinicManagement.Controllers
             model.Animals = animals
                 .Select(AnimalMapper.ToOption)
                 .ToList();
-
 
             var clinics =
                 await _clinicServices.GetAllClinicsAsync();

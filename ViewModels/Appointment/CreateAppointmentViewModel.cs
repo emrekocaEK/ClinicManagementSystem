@@ -32,15 +32,15 @@ namespace ClinicManagement.ViewModels.Appointment
         [Required(ErrorMessage = "Lütfen randevu tarihi ve saati seçin.")]
         public DateTime? StartAt { get; set; }
 
+        [Required(ErrorMessage = "Lütfen randevu tarihi seçin.")]
+        public DateOnly? AppointmentDate { get; set; }
+
+        public List<string> AvailableTimeSlots { get; set; } = new();
 
         public List<AnimalOptionViewModel> Animals { get; set; } = new();
-
         public List<OptionClinicViewModel> Clinics { get; set; } = new();
-
         public List<ServiceOptionViewModel> Services { get; set; } = new();
-
         public List<VeterinarianOptionViewModel> Veterinarians { get; set; } = new();
-
 
         public int CurrentStep { get; set; } = 0;
     }

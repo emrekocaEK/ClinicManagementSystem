@@ -1,6 +1,7 @@
 ﻿using ClinicManagement.DTOs;
 using ClinicManagement.Enums;
 using ClinicManagement.Models;
+using ClinicManagement.Utility;
 using ClinicManagement.ViewModels.Appointment;
 
 namespace ClinicManagement.Mapper
@@ -36,8 +37,8 @@ namespace ClinicManagement.Mapper
 
                 ServiceName = appointment.Service.Name,
 
-                StartAt = appointment.StartAt,
-                EndAt = appointment.EndAt,
+                StartAt = TimeConverterUtility.ConvertToLocal(appointment.StartAt),
+                EndAt = TimeConverterUtility.ConvertToLocal(appointment.EndAt),
 
                 PriceAtBooking = Convert.ToDecimal(appointment.PriceAtBooking),
 
@@ -68,5 +69,26 @@ namespace ClinicManagement.Mapper
                 RejectReason = appointment.RejectReason
             };
         }
+
+        public static VeterinarianAppointmentViewModel ToVeterinarianManagementOption(
+            Appointment appointment)
+        {
+            return new VeterinarianAppointmentViewModel
+            {
+                Id = appointment.Id,
+                AnimalName = appointment.Animal.Name,
+                ServiceName = appointment.Service.Name,
+
+                StartAt = TimeConverterUtility.ConvertToLocal(appointment.StartAt),
+                EndAt = TimeConverterUtility.ConvertToLocal(appointment.EndAt),
+
+                PriceAtBooking = appointment.PriceAtBooking,
+                State = appointment.State,
+                ExaminationNote = appointment.ExaminationNote,
+                RejectReason = appointment.RejectReason
+            };
+        }
+
+
     }
 }

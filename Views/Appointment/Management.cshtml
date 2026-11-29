@@ -1,0 +1,150 @@
+﻿@using ClinicManagement.Enums
+@model ClinicManagement.ViewModels.Appointment.AppointmentManagementViewModel
+
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+}
+
+<div class="veterinarian-management">
+
+    <header class="management-header">
+        <div>
+            <span>VETERİNER PANELİ</span>
+            <h1>Randevu Yönetimi</h1>
+            <p>Randevularınızı inceleyin ve hasta süreçlerini yönetin.</p>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="management-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="management-error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- ONAYLANAN RANDEVULAR -->
+    <section class="management-section">
+        <h2>Onaylanan Randevular</h2>
+
+        @if (!Model.ConfirmedAppointments.Any())
+        {
+            <p>Muayene bekleyen onaylı randevunuz bulunmuyor.</p>
+        }
+        else
+        {
+            @foreach (var appointment in Model.ConfirmedAppointments)
+            {
+                <article class="management-appointment-card">
+                    <h3>@appointment.AnimalName</h3>
+                    <p>@appointment.ServiceName</p>
+
+                    <p>
+                        @appointment.StartAt.ToString("dd.MM.yyyy HH:mm")
+                        -
+                        @appointment.EndAt.ToString("HH:mm")
+                    </p>
+
+                    <form asp-action="Complete" method="post">
+                        <input type="hidden"
+                               name="Id"
+                               value="@appointment.Id" />
+
+                        <textarea name="Examination_Note"
+                                  placeholder="Muayene notu..."></textarea>
+
+                        <button type="submit">
+                            Muayeneyi Tamamla
+                        </button>
+                    </form>
+                </article>
+            }
+        }
+    </section>
+
+    <!-- BEKLEYEN İSTEKLER -->
+    <section class="management-section">
+        <h2>Gelen Randevu İstekleri</h2>
+
+        @if (!Model.PendingAppointments.Any())
+        {
+            <p>Bekleyen randevu isteğiniz bulunmuyor.</p>
+        }
+        else
+        {
+            @foreach (var appointment in Model.PendingAppointments)
+            {
+                <article class="management-appointment-card">
+                    <h3>@appointment.AnimalName</h3>
+                    <p>@appointment.ServiceName</p>
+
+                    <p>
+                        @appointment.StartAt.ToString("dd.MM.yyyy HH:mm")
+                    </p>
+
+                    <form asp-action="Confirm" method="post">
+                        <input type="hidden"
+                               name="id"
+                               value="@appointment.Id" />
+
+                        <button type="submit">
+                            Onayla
+                        </button>
+                    </form>
+
+                    <form asp-action="Reject" method="post">
+                        <input type="hidden"
+                               name="Id"
+                               value="@appointment.Id" />
+
+                        <textarea name="RejectReason"
+                                  placeholder="Reddetme sebebi (zorunlu)..."></textarea>
+
+                        <button type="submit">
+                            Reddet
+                        </button>
+                    </form>
+                </article>
+            }
+        }
+    </section>
+
+    <!-- KAPANAN VE GEÇMİŞ RANDEVULAR -->
+    <section class="management-section">
+        <details>
+            <summary>Randevu Geçmişi (@Model.HistoryAppointments.Count)</summary>
+
+            @foreach (var appointment in Model.HistoryAppointments)
+            {
+                <article class="management-appointment-card">
+                    <h3>@appointment.AnimalName</h3>
+
+                    <p>@appointment.ServiceName</p>
+
+                    <p>
+                        @appointment.StartAt.ToString("dd.MM.yyyy HH:mm")
+                    </p>
+
+                    <p>Durum: @appointment.State</p>
+
+                    @if (!string.IsNullOrWhiteSpace(appointment.RejectReason))
+                    {
+                        <p>Reddetme sebebi: @appointment.RejectReason</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(appointment.ExaminationNote))
+                    {
+                        <p>Muayene notu: @appointment.ExaminationNote</p>
+                    }
+                </article>
+            }
+        </details>
+    </section>
+
+</div>

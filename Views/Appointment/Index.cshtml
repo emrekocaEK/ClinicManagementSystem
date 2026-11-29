@@ -30,6 +30,21 @@
 
     </div>
 
+    <!-- BİLDİRİMLER -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="appointment-success-message">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="appointment-error-message">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
 
     <!-- APPOINTMENTS -->
     <section class="appointment-section">
@@ -143,6 +158,30 @@
                             <span>Randevu ücreti</span>
                             <strong>@appointment.PriceAtBooking.ToString("N2") ₺</strong>
                         </div>
+
+                        @if (appointment.State == AppointmentStateEnum.Pending ||
+                            appointment.State == AppointmentStateEnum.Confirmed)
+                        {
+                            <div class="appointment-card-actions">
+
+                                <form asp-controller="Appointment"
+                                      asp-action="Cancel"
+                                      asp-route-id="@appointment.Id"
+                                      method="post">
+
+                                    <button type="submit"
+                                            class="appointment-cancel-button"
+                                            onclick="return confirm('Randevunuzu iptal etmek istediğinize emin misiniz?')">
+
+                                        <i class="fa-regular fa-circle-xmark"></i>
+                                        Randevuyu İptal Et
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        }
 
                     </article>
                 }

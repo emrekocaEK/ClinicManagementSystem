@@ -40,6 +40,7 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     <link rel="stylesheet" href="~/css/clinic-index.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/clinic-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/appointment-index.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/appointment-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/veterinarian-index.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClinicManagement.styles.css" asp-append-version="true" />
 
@@ -135,11 +136,23 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
                             Hayvanlarım
                         </a>
 
+
+
+                        if(User.IsInRole("Veterinarian")){
                         <a asp-controller="Appointment"
-                           asp-action="Index"
-                           class="clinic-nav-link @(currentController == "Appointment" ? "active" : "" )">
-                            Randevular
-                        </a>
+                            asp-action="Management"
+                            class="clinic-nav-link @(currentController == "Appointment" ? "active" : "")">
+                            Randevu Yönetimi
+						</a>
+                        }
+                        else
+                        {
+						<a asp-controller="Appointment"
+							asp-action="Index"
+							class="clinic-nav-link @(currentController == "Appointment" ? "active" : "")">
+							Randevular
+						</a>
+                        }
 
 						}
                     </div>

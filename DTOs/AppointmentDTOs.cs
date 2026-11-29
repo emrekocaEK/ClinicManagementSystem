@@ -25,14 +25,14 @@ namespace ClinicManagement.DTOs
         [Required]
         public int Id { get; set; }
 
-        public string? Examination_Note { get; set; }
+        public string? ExaminationNote { get; set; }
     }
 
     public class RejectAppointmentDto
     {
         [Required]
         public int Id { get; set; }
-        public string? Reject_Reason { get; set; }
+        public string? RejectReason { get; set; }
     }
 
 

@@ -2,6 +2,7 @@
 using ClinicManagement.DTOs;
 using ClinicManagement.Enums;
 using ClinicManagement.Models;
+using ClinicManagement.Utility;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
@@ -9,21 +10,6 @@ namespace ClinicManagement.Services
 {
     public class AppointmentServices
     {
-        private static DateTime ConvertToUtc(DateTime localDateTime)
-        {
-            TimeZoneInfo turkeyTimeZone =
-                TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
-
-            DateTime unspecifiedDateTime = DateTime.SpecifyKind(
-                localDateTime,
-                DateTimeKind.Unspecified
-            );
-
-            return TimeZoneInfo.ConvertTimeToUtc(
-                unspecifiedDateTime,
-                turkeyTimeZone
-            );
-        }
 
         // Temel Id ile çekme oluşturma ve iptal etme 
         private readonly AppDbContext _context;
@@ -78,7 +64,7 @@ namespace ClinicManagement.Services
             if (!veterinarianOffersService)
                 return false;
 
-            DateTime startAt = ConvertToUtc(newAppointment.StartAt);
+            DateTime startAt = TimeConverterUtility.ConvertToUtc(newAppointment.StartAt);
 
             if (startAt <= DateTime.Now)
                 return false;
@@ -118,72 +104,101 @@ namespace ClinicManagement.Services
             return result > 0;
         }
 
-        public async Task<bool> CancelAppointmentRequestAsync(int id)
+        public async Task<bool> CancelAppointmentAsync(int appointmentId, int userId)
         {
-            Appointment? currentAppointment = await GetAppointmentByIdAsync(id);
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(x =>
+                    x.Id == appointmentId &&
+                    x.Animal.OwnerId == userId);
 
-            if(currentAppointment == null) return false;
-            if (currentAppointment.State != AppointmentStateEnum.Pending &&
-                currentAppointment.State != AppointmentStateEnum.Confirmed)
+            if (appointment == null)
                 return false;
 
-            currentAppointment.State = AppointmentStateEnum.Cancelled;
-            currentAppointment.UpdatedAt = DateTime.UtcNow;
+            if (appointment.State != AppointmentStateEnum.Pending &&
+                appointment.State != AppointmentStateEnum.Confirmed)
+                return false;
 
-            // veritabanına bildir ve isteği sil.
+            if (appointment.StartAt <= DateTime.UtcNow)
+                return false;
 
+            appointment.State = AppointmentStateEnum.Cancelled;
+            appointment.UpdatedAt = DateTime.UtcNow;
 
-            int result = await _context.SaveChangesAsync();
-            return result > 0;
+            return await _context.SaveChangesAsync() > 0;
         }
-
-
 
         // Appointment onay , red ve inceleme raporu
-        public async Task<bool> ApproveAppointmentAsync(int id)
+        public async Task<bool> ApproveAppointmentAsync(
+            int appointmentId,
+            int veterinarianId)
         {
-            Appointment? appointment = await GetAppointmentByIdAsync(id);
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(x =>
+                    x.Id == appointmentId &&
+                    x.VeterinarianId == veterinarianId);
 
-            if (appointment == null) return false; // appointment bulunamadı hatası
-            if(appointment.State != AppointmentStateEnum.Pending) return false; // eğer pendingden farklıysa izin verilemez.
+            if (appointment == null)
+                return false;
 
-            appointment.State = Enums.AppointmentStateEnum.Confirmed;
+            if (appointment.State != AppointmentStateEnum.Pending)
+                return false;
+
+            if (appointment.StartAt <= DateTime.UtcNow)
+                return false;
+
+            appointment.State = AppointmentStateEnum.Confirmed;
             appointment.UpdatedAt = DateTime.UtcNow;
 
-            int result = await _context.SaveChangesAsync();
-
-            return result > 0;
+            return await _context.SaveChangesAsync() > 0;
         }
 
-        public async Task<bool> RejectAppointmentRequestAsync(RejectAppointmentDto rejectedAppointment)
+        public async Task<bool> RejectAppointmentRequestAsync(
+            RejectAppointmentDto dto,
+            int veterinarianId)
         {
-            Appointment? appointment = await GetAppointmentByIdAsync(rejectedAppointment.Id);
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(x =>
+                    x.Id == dto.Id &&
+                    x.VeterinarianId == veterinarianId);
 
-            if (appointment == null) return false; // appointment bulunamadı hatası
-            if (appointment.State != AppointmentStateEnum.Pending) return false;
+            if (appointment == null)
+                return false;
 
-            appointment.RejectReason = rejectedAppointment.Reject_Reason;
-            appointment.UpdatedAt = DateTime.UtcNow;
+            if (appointment.State != AppointmentStateEnum.Pending)
+                return false;
+
+            if (appointment.StartAt <= DateTime.UtcNow)
+                return false;
+
+            appointment.RejectReason = dto.RejectReason;
             appointment.State = AppointmentStateEnum.Rejected;
-
-            int result = await _context.SaveChangesAsync();
-
-            return result > 0;
-        }
-        public async Task<bool> ExaminationAppointmentRequestAsync(ExaminationAppointmentDto examinatedAppointment)
-        {
-            Appointment? appointment = await GetAppointmentByIdAsync(examinatedAppointment.Id);
-
-            if (appointment == null) return false; // appointment bulunamadı hatası
-            if (appointment.State != AppointmentStateEnum.Confirmed) return false; // randevu onaylanmadıysa da işlem yapılamaz.
-
-            appointment.ExaminationNote = examinatedAppointment.Examination_Note;
             appointment.UpdatedAt = DateTime.UtcNow;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+        public async Task<bool> ExaminationAppointmentRequestAsync(
+            ExaminationAppointmentDto dto,
+            int veterinarianId)
+        {
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(x =>
+                    x.Id == dto.Id &&
+                    x.VeterinarianId == veterinarianId);
+
+            if (appointment == null)
+                return false;
+
+            if (appointment.State != AppointmentStateEnum.Confirmed)
+                return false;
+
+            if (appointment.StartAt > DateTime.UtcNow)
+                return false;
+
+            appointment.ExaminationNote = dto.ExaminationNote;
             appointment.State = AppointmentStateEnum.Completed;
+            appointment.UpdatedAt = DateTime.UtcNow;
 
-            int result = await _context.SaveChangesAsync();
-
-            return result > 0;
+            return await _context.SaveChangesAsync() > 0;
         }
 
 
@@ -194,9 +209,15 @@ namespace ClinicManagement.Services
             return await _context.Appointments.ToListAsync();
         }
 
-        public async Task<List<Appointment>> GetVeterinarianAppointmentsByIdAsync(int veterinarian_id)
+        public async Task<List<Appointment>> GetAppointmentsByVeterinarianIdAsync(int veterinarianId)
         {
-            return await _context.Appointments.Where(x => x.VeterinarianId == veterinarian_id).ToListAsync();
+            return await _context.Appointments
+                .AsNoTracking()
+                .Where(x => x.VeterinarianId == veterinarianId)
+                .Include(x => x.Animal)
+                .Include(x => x.Service)
+                .OrderBy(x => x.StartAt)
+                .ToListAsync();
         }
 
         // diğer serviceslera eklenicek metotlar şimdilik buraya yazıyorum.

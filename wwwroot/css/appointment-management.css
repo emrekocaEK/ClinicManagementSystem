@@ -1,0 +1,278 @@
+﻿
+/* =========================================
+   VETERINARIAN APPOINTMENT MANAGEMENT
+========================================= */
+
+.veterinarian-management {
+    width: min(1200px, calc(100% - 40px));
+    margin: 40px auto 70px;
+    color: #303846;
+}
+
+/* HEADER */
+
+.management-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+    .management-header > div > span {
+        color: #52adf7;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+    }
+
+    .management-header h1 {
+        margin: 8px 0;
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -.7px;
+    }
+
+    .management-header p {
+        margin: 0;
+        color: #7a8492;
+        font-size: 14px;
+    }
+
+/* NOTIFICATIONS */
+
+.management-success,
+.management-error {
+    padding: 13px 17px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.management-success {
+    color: #218653;
+    background: #eaf8f0;
+    border: 1px solid #c9ecd8;
+}
+
+.management-error {
+    color: #c34444;
+    background: #fff0f0;
+    border: 1px solid #f3d0d0;
+}
+
+/* SECTIONS */
+
+.management-section {
+    padding: 25px;
+    margin-bottom: 24px;
+    background: rgba(255, 255, 255, .88);
+    border: 1px solid rgba(70, 120, 180, .12);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(80, 75, 242, .055);
+}
+
+    .management-section > h2 {
+        margin: 0 0 20px;
+        font-size: 19px;
+        font-weight: 700;
+        color: #303846;
+    }
+
+    .management-section > p {
+        margin: 0;
+        padding: 18px;
+        color: #8993a0;
+        background: #f8fafc;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+
+/* APPOINTMENT CARDS */
+
+.management-appointment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 15px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+    .management-appointment-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .management-appointment-card:hover {
+        border-color: rgba(82, 173, 247, .35);
+        box-shadow: 0 7px 20px rgba(52, 126, 201, .07);
+    }
+
+    .management-appointment-card h3 {
+        margin: 0;
+        color: #303846;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .management-appointment-card > p {
+        margin: 0;
+        color: #778291;
+        font-size: 13px;
+    }
+
+    /* FORMS */
+
+    .management-appointment-card form {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 5px;
+    }
+
+    .management-appointment-card textarea {
+        flex: 1 1 300px;
+        min-height: 80px;
+        padding: 12px 14px;
+        color: #303846;
+        background: #fafbfd;
+        border: 1px solid #e5eaf0;
+        border-radius: 11px;
+        outline: none;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 13px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+        .management-appointment-card textarea:focus {
+            background: #fff;
+            border-color: #68b5f5;
+            box-shadow: 0 0 0 3px rgba(82, 173, 247, .12);
+        }
+
+        .management-appointment-card textarea::placeholder {
+            color: #a3acb8;
+        }
+
+    /* ACTION BUTTONS */
+
+    .management-appointment-card button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 20px;
+        color: #fff;
+        background: linear-gradient(115deg, #469fe9, #625be8);
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+        .management-appointment-card button:hover {
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(77, 130, 224, .2);
+        }
+
+    /* RED REJECT BUTTON */
+
+    .management-appointment-card form + form button {
+        background: transparent;
+        color: #d65a5a;
+        border: 1px solid #f0d4d4;
+    }
+
+        .management-appointment-card form + form button:hover {
+            color: #b93434;
+            background: #fff3f3;
+            border-color: #e9bebe;
+            box-shadow: none;
+        }
+
+/* HISTORY */
+
+.management-section details {
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.management-section summary {
+    padding: 17px 20px;
+    color: #536174;
+    background: #f8fafc;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+    .management-section summary:hover {
+        background: #f0f5fa;
+    }
+
+.management-section details[open] summary {
+    border-bottom: 1px solid #edf0f5;
+}
+
+.management-section details .management-appointment-card {
+    margin: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .veterinarian-management {
+        width: calc(100% - 28px);
+        margin-top: 25px;
+    }
+
+    .management-header h1 {
+        font-size: 25px;
+    }
+
+    .management-section {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    .management-appointment-card {
+        padding: 16px;
+    }
+
+        .management-appointment-card form {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .management-appointment-card textarea,
+        .management-appointment-card button {
+            width: 100%;
+            flex-basis: auto;
+        }
+}
+
+@media (max-width: 480px) {
+
+    .management-header h1 {
+        font-size: 22px;
+    }
+
+    .management-section > h2 {
+        font-size: 17px;
+    }
+
+    .management-appointment-card h3 {
+        font-size: 15px;
+    }
+}

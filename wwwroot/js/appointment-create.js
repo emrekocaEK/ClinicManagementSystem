@@ -1,107 +1,75 @@
 ﻿
 document.addEventListener("DOMContentLoaded", () => {
-
     const wizard = document.getElementById("appointmentWizard");
-
     if (!wizard) return;
 
     const form = document.getElementById("appointmentForm");
-
     const steps = [...wizard.querySelectorAll(".wizard-step")];
-
     const nextButtons = wizard.querySelectorAll("[data-next]");
     const backButtons = wizard.querySelectorAll("[data-prev]");
 
     const progressFill = document.getElementById("progressFill");
     const stepLabels = wizard.querySelectorAll("[data-step-label]");
-
     const currentStepInput = document.getElementById("CurrentStep");
 
     const clinicList = document.getElementById("clinicList");
     const serviceList = document.getElementById("serviceList");
     const veterinarianList = document.getElementById("veterinarianList");
 
+    const appointmentDate = document.getElementById("AppointmentDate");
+    const timeSlots = document.getElementById("availableTimeSlots");
+    const startAt = document.getElementById("StartAt");
+
     const servicesUrl = wizard.dataset.servicesUrl;
     const veterinarianUrl = wizard.dataset.veterinarianUrl;
-
-    const startAtInput = document.getElementById("StartAt");
+    const timeSlotsUrl = wizard.dataset.timeSlotsUrl;
 
     let currentStep = Number(currentStepInput.value || 0);
 
-    let loadedClinicId = null;
-    let loadedVeterinarianKey = null;
+    const getSelected = name =>
+        wizard.querySelector(`input[name="${name}"]:checked`);
 
+    const selectedClinic = getSelected("ClinicId");
+    const selectedService = getSelected("ServiceId");
 
-    // --------------------------------------------------
-    // SAYFA POST SONRASI AÇILDIYSA MEVCUT LİSTELERİ TANIMA
-    // --------------------------------------------------
+    let loadedClinicId =
+        selectedClinic && serviceList.querySelector('[name="ServiceId"]')
+            ? selectedClinic.value
+            : null;
 
-    const initialClinic = getSelected("ClinicId");
-    const initialService = getSelected("ServiceId");
+    let loadedVeterinarianKey =
+        selectedClinic && selectedService &&
+            veterinarianList.querySelector('[name="VeterinarianId"]')
+            ? `${selectedClinic.value}:${selectedService.value}`
+            : null;
 
-    if (initialClinic &&
-        serviceList.querySelector('input[name="ServiceId"]')) {
-
-        loadedClinicId = initialClinic.value;
+    // Bir HTML elementi oluşturur.
+    function element(tag, className = "", text = "") {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text;
+        return node;
     }
 
-    if (initialClinic &&
-        initialService &&
-        veterinarianList.querySelector('input[name="VeterinarianId"]')) {
-
-        loadedVeterinarianKey =
-            `${initialClinic.value}:${initialService.value}`;
-    }
-
-
-    // --------------------------------------------------
-    // YARDIMCI METOTLAR
-    // --------------------------------------------------
-
-    function getSelected(name) {
-
-        return wizard.querySelector(
-            `input[name="${name}"]:checked`
-        );
-
-    }
-
-
+    // Bilgilendirme mesajı gösterir.
     function showMessage(container, message, className = "wizard-hint") {
-
-        container.replaceChildren();
-
-        const element = document.createElement("p");
-
-        element.className = className;
-        element.textContent = message;
-
-        container.appendChild(element);
-
+        container.replaceChildren(element("p", className, message));
     }
 
-
+    // İlerleme ve adım görünümünü günceller.
     function showStep(index) {
-
         currentStep = index;
 
-        steps.forEach((step, stepIndex) => {
-
-            step.hidden = stepIndex !== index;
-
+        steps.forEach((step, i) => {
+            step.hidden = i !== index;
         });
 
-        const progress = ((index + 1) / steps.length) * 100;
+        progressFill.style.width =
+            `${(index / (steps.length - 1)) * 100}%`;
 
-        progressFill.style.width = `${progress}%`;
-
-
-        stepLabels.forEach((label, labelIndex) => {
-
-            label.classList.toggle("active", labelIndex === index);
-
-            label.classList.toggle("completed", labelIndex < index);
-
+        stepLabels.forEach((label, i) => {
+            label.classList.toggle("active", i === index);
+            label.classList.toggle("completed", i < index);
         });
 
         currentStepInput.value = index;
@@ -110,550 +78,289 @@ document.addEventListener("DOMContentLoaded", () => {
             top: wizard.offsetTop - 100,
             behavior: "smooth"
         });
-
     }
 
+    // Dinamik hizmet ve veteriner kartlarını oluşturur.
+    function createCard(name, id, title, description, type, icon = "") {
+        const item = element("div", "selection-item");
 
-    // --------------------------------------------------
-    // SEÇİM KONTROLLERİ
-    // --------------------------------------------------
+        const input = element("input", `choice-radio ${type === "service" ? "service-radio" : ""}`);
+        input.type = "radio";
+        input.name = name;
+        input.value = id;
+        input.id = `${type}-${id}`;
+        input.required = true;
 
-    function animalSelected() {
-        return getSelected("AnimalId") !== null;
-    }
+        const label = element("label", `choice-card ${type}-card`);
+        label.htmlFor = input.id;
 
-    function clinicSelected() {
-        return getSelected("ClinicId") !== null;
-    }
+        if (icon) {
+            label.append(element("div", "veterinarian-avatar", icon));
+        }
 
-    function serviceSelected() {
-        return getSelected("ServiceId") !== null;
-    }
-
-    function veterinarianSelected() {
-        return getSelected("VeterinarianId") !== null;
-    }
-
-
-    // --------------------------------------------------
-    // TARİH KONTROLÜ
-    // --------------------------------------------------
-
-    if (startAtInput) {
-
-        const now = new Date();
-
-        const localNow = new Date(
-            now.getTime() - now.getTimezoneOffset() * 60000
+        const content = element("div",
+            type === "service" ? "service-card-content" : "choice-card-content"
         );
 
-        startAtInput.min = localNow.toISOString().slice(0, 16);
+        content.append(
+            element("h3", "", title),
+            element("p", "", description || "")
+        );
 
-    }
+        if (type === "service") {
+            const details = element("div", "service-details");
+            details.append(
+                element("span", "", `${arguments[6]} dakika`),
+                element("strong", "", `${Number(arguments[7]).toLocaleString("tr-TR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                })} ₺`)
+            );
+            content.append(details);
+        }
 
-
-    // --------------------------------------------------
-    // HİZMET KARTI OLUŞTURMA
-    // --------------------------------------------------
-
-    function createServiceCard(service) {
-
-        const item = document.createElement("div");
-        item.className = "selection-item";
-
-
-        const input = document.createElement("input");
-
-        input.type = "radio";
-        input.name = "ServiceId";
-        input.value = service.id;
-        input.id = `service-${service.id}`;
-        input.className = "choice-radio service-radio";
-        input.required = true;
-
-
-        const label = document.createElement("label");
-
-        label.htmlFor = input.id;
-        label.className = "choice-card service-card";
-
-
-        const content = document.createElement("div");
-
-        content.className = "service-card-content";
-
-
-        const name = document.createElement("h3");
-
-        name.textContent = service.name;
-
-
-        const description = document.createElement("p");
-
-        description.textContent = service.description || "";
-
-
-        const details = document.createElement("div");
-
-        details.className = "service-details";
-
-
-        const duration = document.createElement("span");
-
-        duration.textContent = `${service.duration} dakika`;
-
-
-        const price = document.createElement("strong");
-
-        const priceValue = Number(service.price);
-
-        price.textContent =
-            `${priceValue.toLocaleString("tr-TR", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })} ₺`;
-
-
-        details.append(duration, price);
-
-        content.append(name, description, details);
-
-
-        const check = document.createElement("span");
-
-        check.className = "choice-check";
-        check.textContent = "✓";
-
-
-        label.append(content, check);
-
+        label.append(content, element("span", "choice-check", "✓"));
         item.append(input, label);
 
         return item;
-
     }
 
-
-    // --------------------------------------------------
-    // VETERİNER KARTI OLUŞTURMA
-    // --------------------------------------------------
-
-    function createVeterinarianCard(veterinarian) {
-
-        const item = document.createElement("div");
-
-        item.className = "selection-item";
-
-
-        const input = document.createElement("input");
-
-        input.type = "radio";
-        input.name = "VeterinarianId";
-        input.value = veterinarian.id;
-        input.id = `vet-${veterinarian.id}`;
-        input.className = "choice-radio";
-        input.required = true;
-
-
-        const label = document.createElement("label");
-
-        label.htmlFor = input.id;
-        label.className = "choice-card veterinarian-card";
-
-
-        const avatar = document.createElement("div");
-
-        avatar.className = "veterinarian-avatar";
-        avatar.textContent = "✦";
-
-
-        const content = document.createElement("div");
-
-        content.className = "choice-card-content";
-
-
-        const name = document.createElement("h3");
-
-        name.textContent = veterinarian.fullName;
-
-
-        const profession = document.createElement("p");
-
-        profession.textContent =
-            veterinarian.professionName || "Veteriner";
-
-
-        const check = document.createElement("span");
-
-        check.className = "choice-check";
-        check.textContent = "✓";
-
-
-        content.append(name, profession);
-
-        label.append(avatar, content, check);
-
-        item.append(input, label);
-
-        return item;
-
-    }
-
-
-    // --------------------------------------------------
-    // SEÇİLEN KLİNİĞİN HİZMETLERİNİ GETİR
-    // --------------------------------------------------
-
+    // Kliniğin hizmetlerini JSON olarak getirir.
     async function loadServices() {
+        const clinic = getSelected("ClinicId");
+        if (!clinic || loadedClinicId === clinic.value) return;
 
-        const selectedClinic = getSelected("ClinicId");
+        const services = await fetch(
+            `${servicesUrl}?clinicId=${clinic.value}`
+        ).then(response => response.json());
 
-        if (!selectedClinic) return;
+        serviceList.replaceChildren();
+        loadedClinicId = clinic.value;
 
-        const clinicId = selectedClinic.value;
-
-        // Aynı kliniğin hizmetleri zaten yüklüyse tekrar çağırma.
-        if (loadedClinicId === clinicId) {
+        if (!services.length) {
+            showMessage(serviceList, "Bu klinikte aktif hizmet bulunmuyor.");
             return;
         }
 
-        showMessage(serviceList, "Hizmetler yükleniyor...");
-
-        loadedClinicId = null;
-
-        try {
-
-            const response = await fetch(
-                `${servicesUrl}?clinicId=${encodeURIComponent(clinicId)}`
+        services.forEach(service => {
+            serviceList.append(
+                createCard(
+                    "ServiceId",
+                    service.id,
+                    service.name,
+                    service.description,
+                    "service",
+                    "",
+                    service.duration,
+                    service.price
+                )
             );
-
-            if (!response.ok) {
-                throw new Error("Hizmet listesi alınamadı.");
-            }
-
-            const services = await response.json();
-
-            serviceList.replaceChildren();
-
-            loadedClinicId = clinicId;
-
-            if (services.length === 0) {
-
-                showMessage(
-                    serviceList,
-                    "Bu klinikte şu anda sunulan aktif hizmet bulunmuyor."
-                );
-
-                return;
-            }
-
-
-            services.forEach(service => {
-
-                serviceList.appendChild(
-                    createServiceCard(service)
-                );
-
-            });
-
-        }
-        catch (error) {
-
-            console.error(error);
-
-            loadedClinicId = null;
-
-            showMessage(
-                serviceList,
-                "Hizmetler yüklenirken bir hata oluştu. Tekrar deneyebilirsiniz.",
-                "field-validation"
-            );
-
-        }
-
+        });
     }
 
-
-    // --------------------------------------------------
-    // SEÇİLEN KLİNİK VE HİZMETİN VETERİNERLERİNİ GETİR
-    // --------------------------------------------------
-
+    // Kliniğe ve hizmete uygun veterinerleri JSON olarak getirir.
     async function loadVeterinarians() {
+        const clinic = getSelected("ClinicId");
+        const service = getSelected("ServiceId");
 
-        const selectedClinic = getSelected("ClinicId");
-        const selectedService = getSelected("ServiceId");
+        if (!clinic || !service) return;
 
-        if (!selectedClinic || !selectedService) return;
+        const key = `${clinic.value}:${service.value}`;
+        if (loadedVeterinarianKey === key) return;
 
-        const clinicId = selectedClinic.value;
-        const serviceId = selectedService.value;
+        const params = new URLSearchParams({
+            clinicId: clinic.value,
+            serviceId: service.value
+        });
 
-        const requestKey = `${clinicId}:${serviceId}`;
+        const veterinarians = await fetch(
+            `${veterinarianUrl}?${params}`
+        ).then(response => response.json());
 
-        // Aynı klinik ve hizmet için tekrar sorgulama.
-        if (loadedVeterinarianKey === requestKey) {
+        veterinarianList.replaceChildren();
+        loadedVeterinarianKey = key;
+
+        if (!veterinarians.length) {
+            showMessage(veterinarianList, "Bu hizmet için uygun veteriner bulunamadı.");
             return;
         }
 
-        showMessage(
-            veterinarianList,
-            "Uygun veterinerler yükleniyor..."
-        );
-
-        loadedVeterinarianKey = null;
-
-        try {
-
-            const response = await fetch(
-                `${veterinarianUrl}?clinicId=${encodeURIComponent(clinicId)}&serviceId=${encodeURIComponent(serviceId)}`
+        veterinarians.forEach(veterinarian => {
+            veterinarianList.append(
+                createCard(
+                    "VeterinarianId",
+                    veterinarian.id,
+                    veterinarian.fullName,
+                    veterinarian.professionName,
+                    "veterinarian",
+                    "✦"
+                )
             );
-
-            if (!response.ok) {
-                throw new Error("Veteriner listesi alınamadı.");
-            }
-
-            const veterinarians = await response.json();
-
-            veterinarianList.replaceChildren();
-
-            loadedVeterinarianKey = requestKey;
-
-            if (veterinarians.length === 0) {
-
-                showMessage(
-                    veterinarianList,
-                    "Bu klinikte seçtiğiniz hizmeti sunan veteriner bulunamadı."
-                );
-
-                return;
-            }
-
-
-            veterinarians.forEach(veterinarian => {
-
-                veterinarianList.appendChild(
-                    createVeterinarianCard(veterinarian)
-                );
-
-            });
-
-        }
-        catch (error) {
-
-            console.error(error);
-
-            loadedVeterinarianKey = null;
-
-            showMessage(
-                veterinarianList,
-                "Veterinerler yüklenirken bir hata oluştu. Tekrar deneyebilirsiniz.",
-                "field-validation"
-            );
-
-        }
-
+        });
     }
 
+    // Saat listesini temizler.
+    function clearTimeSlots(message = "Önce veteriner ve tarih seçiniz.") {
+        startAt.value = "";
+        showMessage(timeSlots, message, "text-muted");
+    }
 
-    // --------------------------------------------------
-    // KLİNİK DEĞİŞTİRİLİRSE HİZMET VE VETERİNERİ TEMİZLE
-    // --------------------------------------------------
+    // Seçilen veteriner ve tarihe uygun saatleri JSON olarak getirir.
+    async function loadTimeSlots(preserveSelection = false) {
+        const previousStartAt = preserveSelection ? startAt.value : "";
 
-    clinicList?.addEventListener("change", event => {
+        const veterinarian = getSelected("VeterinarianId");
+        const service = getSelected("ServiceId");
+        const date = appointmentDate.value;
 
-        if (!event.target.matches('input[name="ClinicId"]')) {
+        clearTimeSlots("Uygun saatler yükleniyor...");
+
+        if (!veterinarian || !service || !date) {
+            clearTimeSlots();
             return;
         }
+
+        const params = new URLSearchParams({
+            veterinarianId: veterinarian.value,
+            serviceId: service.value,
+            appointmentDate: date
+        });
+
+        const result = await fetch(
+            `${timeSlotsUrl}?${params}`
+        ).then(response => response.json());
+
+        timeSlots.replaceChildren();
+
+        if (!result.success || !result.slots.length) {
+            clearTimeSlots("Seçilen tarih için uygun saat bulunamadı.");
+            return;
+        }
+
+        result.slots.forEach(slot => {
+            const button = element("button", "btn btn-outline-primary", slot);
+            button.type = "button";
+
+            if (previousStartAt === `${date}T${slot}`) {
+                button.classList.add("active");
+                startAt.value = previousStartAt;
+            }
+
+            button.addEventListener("click", () => {
+                timeSlots.querySelectorAll("button").forEach(x =>
+                    x.classList.remove("active")
+                );
+
+                button.classList.add("active");
+                startAt.value = `${date}T${slot}`;
+            });
+
+            timeSlots.append(button);
+        });
+    }
+
+    // Tarih için geçmiş günlerin seçilmesini engeller.
+    const today = new Date(
+        Date.now() - new Date().getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 10);
+
+    appointmentDate.min = today;
+
+    // Klinik değişince önceki hizmet, veteriner ve saat seçimini temizler.
+    clinicList?.addEventListener("change", event => {
+        if (!event.target.matches('[name="ClinicId"]')) return;
 
         loadedClinicId = null;
         loadedVeterinarianKey = null;
 
-        showMessage(
-            serviceList,
-            "Hizmetleri görüntülemek için Devam Et butonuna basın."
-        );
-
-        showMessage(
-            veterinarianList,
-            "Önce klinik ve hizmet seçmelisiniz."
-        );
-
+        showMessage(serviceList, "Hizmetleri görmek için Devam Et butonuna basın.");
+        showMessage(veterinarianList, "Önce hizmet seçmelisiniz.");
+        clearTimeSlots();
     });
 
-
-    // --------------------------------------------------
-    // HİZMET DEĞİŞTİRİLİRSE VETERİNERİ TEMİZLE
-    // --------------------------------------------------
-
+    // Hizmet değişince veteriner ve saat seçimini temizler.
     serviceList.addEventListener("change", event => {
-
-        if (!event.target.matches('input[name="ServiceId"]')) {
-            return;
-        }
+        if (!event.target.matches('[name="ServiceId"]')) return;
 
         loadedVeterinarianKey = null;
-
-        showMessage(
-            veterinarianList,
-            "Veterinerleri görüntülemek için Devam Et butonuna basın."
-        );
-
+        showMessage(veterinarianList, "Veterinerleri görmek için Devam Et butonuna basın.");
+        clearTimeSlots();
     });
 
+    // Veteriner veya tarih değişince uygun saatleri getirir.
+    veterinarianList.addEventListener("change", () => loadTimeSlots());
+    appointmentDate.addEventListener("change", () => loadTimeSlots());
 
-    // --------------------------------------------------
-    // DEVAM ET
-    // --------------------------------------------------
-
+    // Wizard adımları arasında ilerler.
     nextButtons.forEach(button => {
-
         button.addEventListener("click", async () => {
-
-            // STEP 0: ANIMAL
-
             if (currentStep === 0) {
-
-                if (!animalSelected()) {
+                if (!getSelected("AnimalId")) {
                     alert("Lütfen bir hayvan seçin.");
                     return;
                 }
 
                 showStep(1);
-
-                return;
             }
-
-
-            // STEP 1: CLINIC
-
-            if (currentStep === 1) {
-
-                if (!clinicSelected()) {
+            else if (currentStep === 1) {
+                if (!getSelected("ClinicId")) {
                     alert("Lütfen bir klinik seçin.");
                     return;
                 }
 
-                // Hizmet aşamasını aç.
                 showStep(2);
-
-                // Hizmetleri yükle.
                 await loadServices();
-
-                return;
             }
-
-
-            // STEP 2: SERVICE
-
-            if (currentStep === 2) {
-
-                if (!serviceSelected()) {
+            else if (currentStep === 2) {
+                if (!getSelected("ServiceId")) {
                     alert("Lütfen bir hizmet seçin.");
                     return;
                 }
 
-                // Veteriner aşamasını aç.
                 showStep(3);
-
-                // Uygun veterinerleri yükle.
                 await loadVeterinarians();
-
             }
-
         });
-
     });
 
-
-    // --------------------------------------------------
-    // GERİ
-    // --------------------------------------------------
-
+    // Önceki adıma döner.
     backButtons.forEach(button => {
-
         button.addEventListener("click", () => {
-
-            if (currentStep > 0) {
-                showStep(currentStep - 1);
-            }
-
+            if (currentStep > 0) showStep(currentStep - 1);
         });
-
     });
 
+    // ModelState hatasıyla sayfa yeniden açıldıysa önceki saat seçimini yükler.
+    if (getSelected("VeterinarianId") && appointmentDate.value) {
+        loadTimeSlots(true);
+    }
 
-    // --------------------------------------------------
-    // FORM GÖNDERİM KONTROLÜ
-    // --------------------------------------------------
-
+    // Form gönderilmeden önce zorunlu seçimleri kontrol eder.
     form.addEventListener("submit", event => {
+        const checks = [
+            ["AnimalId", 0, "Lütfen bir hayvan seçin."],
+            ["ClinicId", 1, "Lütfen bir klinik seçin."],
+            ["ServiceId", 2, "Lütfen bir hizmet seçin."],
+            ["VeterinarianId", 3, "Lütfen bir veteriner seçin."]
+        ];
 
-        if (!animalSelected()) {
-
-            event.preventDefault();
-            showStep(0);
-
-            alert("Lütfen bir hayvan seçin.");
-
-            return;
+        for (const [name, step, message] of checks) {
+            if (!getSelected(name)) {
+                event.preventDefault();
+                showStep(step);
+                alert(message);
+                return;
+            }
         }
 
-
-        if (!clinicSelected()) {
-
-            event.preventDefault();
-            showStep(1);
-
-            alert("Lütfen bir klinik seçin.");
-
-            return;
-        }
-
-
-        if (!serviceSelected()) {
-
-            event.preventDefault();
-            showStep(2);
-
-            alert("Lütfen bir hizmet seçin.");
-
-            return;
-        }
-
-
-        if (!veterinarianSelected()) {
-
+        if (!appointmentDate.value || !startAt.value) {
             event.preventDefault();
             showStep(3);
-
-            alert("Lütfen bir veteriner seçin.");
-
-            return;
+            alert("Lütfen randevu tarihini ve saatini seçin.");
         }
-
-
-        if (!startAtInput.value) {
-
-            event.preventDefault();
-            showStep(3);
-
-            alert("Lütfen randevu tarihini seçin.");
-
-            return;
-        }
-
     });
-
-
-    // --------------------------------------------------
-    // İLK AÇILIŞ
-    // --------------------------------------------------
 
     showStep(
-        Math.min(
-            Math.max(currentStep, 0),
-            steps.length - 1
-        )
+        Math.min(Math.max(currentStep, 0), steps.length - 1)
     );
-
 });

@@ -4,6 +4,7 @@ namespace ClinicManagement.ViewModels.Appointment
 {
     public class ExaminationAppointmentViewModel
     {
+        [Required]
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Muayene notu zorunludur.")]

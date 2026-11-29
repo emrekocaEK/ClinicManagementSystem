@@ -8,7 +8,8 @@
 <div class="appointment-page"
      id="appointmentWizard"
      data-services-url="@Url.Action("GetServicesByClinic", "Appointment")"
-     data-veterinarian-url="@Url.Action("GetVeterinariansByClinicAndService", "Appointment")">
+     data-veterinarian-url="@Url.Action("GetVeterinariansByClinicAndService", "Appointment")"
+     data-time-slots-url="@Url.Action("GetAvailableTimeSlots", "Appointment")">
 
     <form asp-controller="Appointment"
           asp-action="Create"
@@ -461,7 +462,35 @@
 
                 <!-- DATE -->
 
-                <div class="wizard-date-area">
+                <div class="mb-3">
+                    <label asp-for="AppointmentDate" class="form-label">
+                        Randevu Tarihi
+                    </label>
+
+                    <input asp-for="AppointmentDate"
+                           type="date"
+                           class="form-control"
+                           id="AppointmentDate" />
+
+                    <span asp-validation-for="AppointmentDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Uygun Saatler</label>
+
+                    <div id="availableTimeSlots" class="d-flex flex-wrap gap-2">
+                        <span class="text-muted">
+                            Önce veteriner ve tarih seçiniz.
+                        </span>
+                    </div>
+                </div>
+
+                <input asp-for="StartAt" type="hidden" id="StartAt" />
+
+                <span asp-validation-for="StartAt" class="text-danger"></span>
+
+                @* <div class="wizard-date-area">
 
                     <h3 class="wizard-subtitle">
                         Randevu tarihi ve saati
@@ -480,7 +509,7 @@
                           class="field-validation">
                     </span>
 
-                </div>
+                </div> *@
 
 
                 <!-- ACTIONS -->

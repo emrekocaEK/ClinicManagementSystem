@@ -22,6 +22,7 @@ namespace ClinicManagement.Services
             return await _context.Veterinarians.FirstOrDefaultAsync(x=> x.Id == id);
         }
 
+
         public async Task<Veterinarian?> GetVeterinarianByUserIdAsync(int user_id)
         {
             return await _context.Veterinarians.FirstOrDefaultAsync(x => x.UserId == user_id);
