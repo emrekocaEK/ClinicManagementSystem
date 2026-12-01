@@ -1,4 +1,6 @@
-﻿namespace ClinicManagement.DTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ClinicManagement.DTOs
 {
 
     //public class VaccinationRecord
@@ -12,10 +14,16 @@
     //}
     public class CreateVaccinationRecordDto
     {
-        public int AnimalId { get; set; }
-        public string VaccineName { get; set; } = null!;
+        [Required]
+        public int AppointmentId { get; set; }
+
+        [Required]
+        public string VaccineName { get; set; } = string.Empty;
+
+        [Required]
         public DateTime ApplicationDate { get; set; }
-        public DateTime? NextDoseDate { get; set; } // belki son aşıdır boş olabilir.
+
+        public DateTime? NextDoseDate { get; set; }
     }
 
     // bu kısımda artık hayvanı değiştiremezsin. sadece aşıyı ve tarihleri değiştirebilirsin.

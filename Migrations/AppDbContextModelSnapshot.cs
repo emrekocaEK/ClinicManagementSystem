@@ -381,6 +381,9 @@ namespace ClinicManagement.Migrations
                     b.Property<DateTime>("ApplicationDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("AppointmentId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("NextDoseDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -388,9 +391,16 @@ namespace ClinicManagement.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AnimalId");
+
+                    b.HasIndex("AppointmentId");
+
+                    b.HasIndex("VeterinarianId");
 
                     b.ToTable("VaccinationRecords");
                 });
@@ -588,7 +598,21 @@ namespace ClinicManagement.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ClinicManagement.Models.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId");
+
+                    b.HasOne("ClinicManagement.Models.Veterinarian", "Veterinarian")
+                        .WithMany()
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Animal");
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("Veterinarian");
                 });
 
             modelBuilder.Entity("ClinicManagement.Models.Veterinarian", b =>

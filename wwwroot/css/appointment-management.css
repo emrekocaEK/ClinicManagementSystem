@@ -228,6 +228,112 @@
     margin: 15px;
 }
 
+
+/* VACCINATION RECORD PANEL */
+
+.management-vaccination-panel {
+    margin-top: 8px;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+    .management-vaccination-panel summary {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 13px 15px;
+        color: #5588bd;
+        background: #f7faff;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        list-style: none;
+    }
+
+        .management-vaccination-panel summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .management-vaccination-panel summary:hover {
+            background: #eef6ff;
+        }
+
+    .management-vaccination-panel[open] summary {
+        border-bottom: 1px solid #e8edf3;
+    }
+
+.management-vaccination-form {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px !important;
+    padding: 17px;
+    margin: 0 !important;
+}
+
+.management-vaccination-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .management-vaccination-field label {
+        color: #536174;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .management-vaccination-field input {
+        width: 100%;
+        min-height: 42px;
+        padding: 0 12px;
+        color: #303846;
+        background: #fafbfd;
+        border: 1px solid #e3e9f0;
+        border-radius: 9px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+        .management-vaccination-field input:focus {
+            background: #fff;
+            border-color: #68b5f5;
+            box-shadow: 0 0 0 3px rgba(82, 173, 247, .12);
+        }
+
+.management-vaccination-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 18px;
+    color: #fff;
+    background: linear-gradient(115deg, #469fe9, #625be8);
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+    .management-vaccination-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(77, 130, 224, .2);
+    }
+
+@media (max-width: 576px) {
+    .management-vaccination-form {
+        grid-template-columns: 1fr;
+    }
+
+    .management-vaccination-button {
+        width: 100%;
+        justify-self: stretch;
+    }
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 768px) {

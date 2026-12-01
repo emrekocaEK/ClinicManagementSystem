@@ -1,5 +1,6 @@
 ﻿using ClinicManagement.Context;
 using ClinicManagement.DTOs;
+using ClinicManagement.Enums;
 using ClinicManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -49,9 +50,38 @@ namespace ClinicManagement.Services
             if (newVaccinationRecord.NextDoseDate < newVaccinationRecord.ApplicationDate) 
                 return false;
 
+            //        public class VaccinationRecord
+            //{
+            //    public int Id { get; set; }
+            //    public int AnimalId { get; set; }
+            //    public Animal Animal { get; set; } = null!;
+            //    public int VeterinarianId { get; set; }
+            //    public Veterinarian Veterinarian { get; set; } = null!;
+            //    public int? AppointmentId { get; set; }
+            //    public Appointment? Appointment { get; set; }
+            //    public string VaccineName { get; set; } = null!;
+            //    public DateTime ApplicationDate { get; set; }
+            //    public DateTime? NextDoseDate { get; set; } // belki son aşıdır boş olabilir.
+            //}
+
+            var appointmentInfo = await _context.Appointments
+                .Where(x => x.Id == newVaccinationRecord.AppointmentId &&
+                            x.State == AppointmentStateEnum.Confirmed)
+                .Select(x => new
+                {
+                    x.AnimalId,
+                    x.VeterinarianId
+                })
+                .FirstOrDefaultAsync();
+
+            if (appointmentInfo == null)
+                return false;
+
             VaccinationRecord vaccinationRecord = new VaccinationRecord
             {
-                AnimalId = newVaccinationRecord.AnimalId,
+                AnimalId = appointmentInfo.AnimalId,
+                VeterinarianId = appointmentInfo.VeterinarianId,
+                AppointmentId = newVaccinationRecord.AppointmentId,
                 VaccineName = newVaccinationRecord.VaccineName,
                 ApplicationDate = newVaccinationRecord.ApplicationDate,
                 NextDoseDate = newVaccinationRecord.NextDoseDate
@@ -98,6 +128,15 @@ namespace ClinicManagement.Services
         {
             return await _context.VaccinationRecords
                 .Where(x => x.Animal.OwnerId == userId)
+                .Include(x => x.Animal)
+                .OrderByDescending(x => x.ApplicationDate)
+                .ToListAsync();
+        }
+
+        public async Task<List<VaccinationRecord>> GetVaccinationRecordsByAnimalIdAsync(int animalId)
+        {
+            return await _context.VaccinationRecords
+                .Where(x => x.AnimalId == animalId)
                 .Include(x => x.Animal)
                 .OrderByDescending(x => x.ApplicationDate)
                 .ToListAsync();

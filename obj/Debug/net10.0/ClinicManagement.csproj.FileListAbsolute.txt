@@ -202,4 +202,4 @@ C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\5dxrsgynpf-{0}-227a5uldu2-227a5uldu2.gz
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\igoly7t9px-{0}-a79mr6ntn6-a79mr6ntn6.gz
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\4k8heepafr-{0}-cyvxsc13n3-cyvxsc13n3.gz
-C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\59937cwaz4-{0}-p3ghv2t0lp-p3ghv2t0lp.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\59937cwaz4-{0}-z6xgkkc3vw-z6xgkkc3vw.gz

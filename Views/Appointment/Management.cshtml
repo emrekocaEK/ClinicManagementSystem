@@ -42,6 +42,7 @@
             @foreach (var appointment in Model.ConfirmedAppointments)
             {
                 <article class="management-appointment-card">
+
                     <h3>@appointment.AnimalName</h3>
                     <p>@appointment.ServiceName</p>
 
@@ -51,18 +52,85 @@
                         @appointment.EndAt.ToString("HH:mm")
                     </p>
 
-                    <form asp-action="Complete" method="post">
+                    <!-- AŞI KAYDI -->
+                    <details class="management-vaccination-panel" open>
+
+                        <summary>
+                            <i class="fa-solid fa-syringe"></i>
+                            Aşı Kaydı Oluştur
+                        </summary>
+
+                        <form asp-controller="Appointment"
+                              asp-action="CreateVaccinationRecord"
+                              method="post"
+                              class="management-vaccination-form">
+
+                            <input type="hidden"
+                                   name="AppointmentId"
+                                   value="@appointment.Id" />
+
+                            <div class="management-vaccination-field">
+                                <label for="vaccine-@appointment.Id">
+                                    Aşı Adı
+                                </label>
+
+                                <input type="text"
+                                       id="vaccine-@appointment.Id"
+                                       name="VaccineName"
+                                       maxlength="150"
+                                       placeholder="Örn. Kuduz Aşısı"
+                                       required />
+                            </div>
+
+                            <div class="management-vaccination-field">
+                                <label for="application-@appointment.Id">
+                                    Uygulama Tarihi
+                                </label>
+
+                                <input type="date"
+                                       id="application-@appointment.Id"
+                                       name="ApplicationDate"
+                                       value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                       required />
+                            </div>
+
+                            <div class="management-vaccination-field">
+                                <label for="next-dose-@appointment.Id">
+                                    Sonraki Doz Tarihi
+                                </label>
+
+                                <input type="date"
+                                       id="next-dose-@appointment.Id"
+                                       name="NextDoseDate" />
+                            </div>
+
+                            <button type="submit" class="management-vaccination-button">
+                                <i class="fa-solid fa-plus"></i>
+                                Aşı Kaydını Oluştur
+                            </button>
+
+                        </form>
+
+                    </details>
+
+                    <!-- MUAYENE TAMAMLAMA -->
+                    <form asp-controller="Appointment"
+                          asp-action="Complete"
+                          method="post">
+                          w
                         <input type="hidden"
                                name="Id"
                                value="@appointment.Id" />
 
-                        <textarea name="Examination_Note"
+                        <textarea name="ExaminationNote"
                                   placeholder="Muayene notu..."></textarea>
 
                         <button type="submit">
                             Muayeneyi Tamamla
                         </button>
+
                     </form>
+
                 </article>
             }
         }
