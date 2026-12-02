@@ -1,0 +1,99 @@
+﻿
+<div id="mcpAssistant" class="mcp-assistant">
+
+    <button type="button"
+            id="mcpAssistantToggle"
+            class="mcp-assistant-toggle"
+            aria-label="Asistanı aç"
+            aria-expanded="false"
+            aria-controls="mcpAssistantPanel">
+
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <section id="mcpAssistantPanel"
+             class="mcp-assistant-panel"
+             aria-label="Klinik Asistanı"
+             hidden>
+
+        <header class="mcp-assistant-header">
+
+            <div class="mcp-assistant-brand">
+
+                <div class="mcp-assistant-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+                <div>
+                    <h3>Klinik Asistanı</h3>
+                    <span>MCP destekli yapay zekâ</span>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    id="mcpAssistantClose"
+                    class="mcp-assistant-close"
+                    aria-label="Asistanı kapat">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </header>
+
+        <div class="mcp-assistant-messages"
+             id="mcpAssistantMessages"
+             aria-live="polite">
+
+            <div class="mcp-message assistant-message">
+
+                <div class="mcp-message-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+                <div class="mcp-message-content">
+                    <p>Merhaba! 👋</p>
+
+                    <p>
+                        Veteriner kliniğinizle ilgili işlemlerde
+                        size yardımcı olabilirim. Bugün ne yapmak istersiniz?
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mcp-assistant-suggestions">
+
+            <span>Hızlı başlangıç</span>
+
+            <button type="button" data-prompt="Hayvanlarımın aşı takvimini görüntülemek istiyorum.">
+                <i class="fa-solid fa-syringe"></i>
+                Aşı takvimimi görüntüle
+            </button>
+
+        </div>
+
+        <form id="mcpAssistantForm" class="mcp-assistant-input-area">
+
+            <textarea id="mcpAssistantInput"
+                      rows="1"
+                      maxlength="2000"
+                      placeholder="Mesajınızı yazın..."
+                      aria-label="Mesajınızı yazın"></textarea>
+
+            <button type="submit"
+                    id="mcpAssistantSend"
+                    aria-label="Mesaj gönder">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+
+        </form>
+
+        <div class="mcp-assistant-footer">
+            MCP destekli klinik asistanı
+        </div>
+
+    </section>
+
+</div>

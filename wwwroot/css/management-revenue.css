@@ -1,0 +1,359 @@
+﻿
+/* =========================================
+   MANAGEMENT REVENUE PAGE
+========================================= */
+
+.management-revenue-page {
+    width: min(1200px, calc(100% - 40px));
+    margin: 40px auto 70px;
+    color: #303846;
+}
+
+/* HEADER */
+
+.revenue-page-header {
+    margin-bottom: 28px;
+}
+
+    .revenue-page-header span {
+        color: #52adf7;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+    }
+
+    .revenue-page-header h1 {
+        margin: 8px 0;
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -.7px;
+    }
+
+    .revenue-page-header p {
+        margin: 0;
+        color: #7a8492;
+        font-size: 14px;
+    }
+
+/* SUMMARY */
+
+.revenue-summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    margin-bottom: 35px;
+    background: linear-gradient(115deg, #eef6ff, #f5f3ff);
+    border: 1px solid #e5edfa;
+    border-radius: 20px;
+}
+
+.revenue-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    color: #438de0;
+    background: #fff;
+    border-radius: 15px;
+    font-size: 24px;
+}
+
+.revenue-summary span {
+    color: #657386;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.revenue-summary h2 {
+    margin: 5px 0;
+    color: #288b68;
+    font-size: 29px;
+    font-weight: 750;
+}
+
+.revenue-summary p {
+    margin: 0;
+    color: #8993a0;
+    font-size: 12px;
+}
+
+/* SECTIONS */
+
+.revenue-section {
+    margin-bottom: 40px;
+}
+
+.revenue-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+    .revenue-section-header > div > span {
+        color: #52adf7;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .revenue-section-header h2 {
+        margin: 5px 0;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    .revenue-section-header p {
+        margin: 0;
+        color: #84909e;
+        font-size: 13px;
+    }
+
+.revenue-count {
+    padding: 8px 13px;
+    color: #58718f;
+    background: #eef5fc;
+    border: 1px solid #e2ecf7;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* SERVICE CARDS */
+
+.service-revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.service-revenue-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 17px;
+    box-shadow: 0 7px 22px rgba(80, 75, 242, .035);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .service-revenue-card:hover,
+    .veterinarian-revenue-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 27px rgba(65, 103, 165, .09);
+    }
+
+.service-revenue-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    color: #438de0;
+    background: #edf5ff;
+    border-radius: 13px;
+    font-size: 19px;
+}
+
+.service-revenue-content {
+    flex: 1;
+    min-width: 0;
+}
+
+    .service-revenue-content h3 {
+        margin: 1px 0 5px;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+.service-revenue-description {
+    margin: 0 0 12px;
+    color: #8993a0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.service-revenue-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #778495;
+    font-size: 11px;
+}
+
+.service-revenue-total {
+    text-align: right;
+    white-space: nowrap;
+}
+
+    .service-revenue-total span,
+    .veterinarian-revenue-total span {
+        display: block;
+        margin-bottom: 5px;
+        color: #8b96a4;
+        font-size: 11px;
+    }
+
+    .service-revenue-total strong {
+        color: #27976d;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+/* VETERINARIAN CARDS */
+
+.veterinarian-revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.veterinarian-revenue-card {
+    padding: 21px;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 17px;
+    box-shadow: 0 7px 22px rgba(80, 75, 242, .035);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.veterinarian-revenue-profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.veterinarian-revenue-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    color: #655fce;
+    background: #f0efff;
+    border-radius: 50%;
+    font-size: 20px;
+}
+
+.veterinarian-revenue-profile h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.veterinarian-profession {
+    color: #71839a;
+    font-size: 12px;
+}
+
+.veterinarian-clinic-information {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px 0;
+    border-top: 1px solid #edf0f5;
+    border-bottom: 1px solid #edf0f5;
+}
+
+    .veterinarian-clinic-information > div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #758294;
+        font-size: 12px;
+    }
+
+    .veterinarian-clinic-information i {
+        width: 15px;
+        color: #70a7dc;
+        text-align: center;
+    }
+
+.veterinarian-revenue-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+    .veterinarian-revenue-total span {
+        margin: 0;
+    }
+
+    .veterinarian-revenue-total strong {
+        color: #27976d;
+        font-size: 19px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+/* EMPTY STATE */
+
+.revenue-empty {
+    padding: 35px 20px;
+    color: #8993a0;
+    background: #f8fafc;
+    border: 1px dashed #dce4ec;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .service-revenue-grid,
+    .veterinarian-revenue-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .management-revenue-page {
+        width: calc(100% - 28px);
+        margin-top: 25px;
+    }
+
+    .revenue-page-header h1 {
+        font-size: 24px;
+    }
+
+    .revenue-summary {
+        padding: 18px;
+        gap: 13px;
+    }
+
+        .revenue-summary h2 {
+            font-size: 24px;
+        }
+
+    .revenue-section-header {
+        align-items: flex-start;
+    }
+
+        .revenue-section-header h2 {
+            font-size: 18px;
+        }
+
+    .service-revenue-card {
+        flex-wrap: wrap;
+    }
+
+    .service-revenue-total {
+        width: 100%;
+        padding-top: 12px;
+        border-top: 1px solid #edf0f5;
+        text-align: left;
+    }
+}

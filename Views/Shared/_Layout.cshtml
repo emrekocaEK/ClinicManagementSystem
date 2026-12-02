@@ -42,6 +42,8 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     <link rel="stylesheet" href="~/css/appointment-index.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/appointment-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/veterinarian-index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/management-revenue.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mcp-assistant.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClinicManagement.styles.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
@@ -136,6 +138,14 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
                             Hayvanlarım
                         </a>
 
+                            {
+                                <a asp-controller="Management"
+                                   asp-action="Index"
+                                   class="clinic-nav-link @(currentController == "Management" ? "active" : "")">
+                                    Yönetim
+                                </a>
+                            }
+
 
 
                         if(User.IsInRole("Veterinarian")){
@@ -227,8 +237,11 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     </footer>
 
     <!-- SCRIPTS -->
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_McpAssistant" />
 
+    <script src="~/js/mcp-assistant.js" asp-append-version="true"></script>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="~/js/site.js" asp-append-version="true"></script>

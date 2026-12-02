@@ -220,6 +220,21 @@ namespace ClinicManagement.Services
                 .ToListAsync();
         }
 
+        // ödevde istendiği gibi hizmetlerin ne kadar kazandırdığını bulmak için filtreleme
+        public async Task<float> GetAppointmentSumByServiceId(int serviceId)
+        {
+            return await _context.Appointments.Where(x => x.ServiceId == serviceId 
+            && x.State == AppointmentStateEnum.Completed)
+                .SumAsync(x => x.PriceAtBooking);
+        }
+
+        public async Task<float> GetAppointmentSumByVeterinarianId(int veterinarianId)
+        {
+            return await _context.Appointments.Where(x=> x.VeterinarianId == veterinarianId 
+            && x.State == AppointmentStateEnum.Completed)
+                .SumAsync(x => x.PriceAtBooking);
+        }
+
         // diğer serviceslera eklenicek metotlar şimdilik buraya yazıyorum.
 
         public async Task<List<Service>> GetActiveServicesAsync()
@@ -229,6 +244,7 @@ namespace ClinicManagement.Services
                 .OrderBy(x => x.Name)
                 .ToListAsync();
         }
+
 
     }
 }

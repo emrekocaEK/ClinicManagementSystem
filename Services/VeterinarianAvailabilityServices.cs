@@ -164,9 +164,9 @@ namespace ClinicManagement.Services
         }
 
         public async Task<List<string>> GetAvailableTimeSlotsAsync(
-    int veterinarianId,
-    int serviceId,
-    DateOnly appointmentDate)
+            int veterinarianId,
+            int serviceId,
+            DateOnly appointmentDate)
         {
             // Hizmet süresini al.
             var service = await _context.Services

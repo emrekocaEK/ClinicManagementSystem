@@ -1,0 +1,199 @@
+﻿@model ClinicManagement.ViewModels.Management.RevenueManagementViewModel
+
+@{
+    ViewData["Title"] = "Ciro Yönetimi";
+
+    var totalRevenue = Model.Services.Sum(x => x.TotalRevenue);
+}
+
+<link rel="stylesheet"
+      href="~/css/management-revenue.css"
+      asp-append-version="true" />
+
+<div class="management-revenue-page">
+
+    <!-- HEADER -->
+    <header class="revenue-page-header">
+        <div>
+            <span>YÖNETİCİ PANELİ</span>
+            <h1>Ciro ve Performans</h1>
+            <p>Hizmetlerin ve veterinerlerin tamamlanmış randevulardan sağladığı ciro.</p>
+        </div>
+    </header>
+
+    <!-- TOTAL REVENUE -->
+    <section class="revenue-summary">
+
+        <div class="revenue-summary-icon">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+
+        <div>
+            <span>Toplam Hizmet Cirosu</span>
+            <h2>@totalRevenue.ToString("N2") ₺</h2>
+            <p>Tamamlanmış randevuların toplam bedeli</p>
+        </div>
+
+    </section>
+
+    <!-- SERVICE REVENUES -->
+    <section class="revenue-section">
+
+        <div class="revenue-section-header">
+            <div>
+                <span>HİZMET PERFORMANSI</span>
+                <h2>Hizmet Bazlı Ciro</h2>
+                <p>Her hizmetin tamamlanmış randevulardan kazandırdığı toplam tutar.</p>
+            </div>
+
+            <span class="revenue-count">
+                @Model.Services.Count hizmet
+            </span>
+        </div>
+
+        @if (!Model.Services.Any())
+        {
+            <div class="revenue-empty">
+                Henüz kayıtlı hizmet bulunmuyor.
+            </div>
+        }
+        else
+        {
+            <div class="service-revenue-grid">
+
+                @foreach (var service in Model.Services)
+                {
+                    <article class="service-revenue-card">
+
+                        <div class="service-revenue-icon">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+
+                        <div class="service-revenue-content">
+
+                            <h3>@service.Name</h3>
+
+                            <p class="service-revenue-description">
+                                @service.Description
+                            </p>
+
+                            <div class="service-revenue-details">
+                                <span>
+                                    <i class="fa-regular fa-clock"></i>
+                                    @service.Duration dakika
+                                </span>
+
+                                <span>
+                                    Hizmet bedeli:
+                                    @service.Price.ToString("N2") ₺
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="service-revenue-total">
+                            <span>Toplam Ciro</span>
+
+                            <strong>
+                                @service.TotalRevenue.ToString("N2") ₺
+                            </strong>
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+    <!-- VETERINARIAN REVENUES -->
+    <section class="revenue-section">
+
+        <div class="revenue-section-header">
+            <div>
+                <span>VETERİNER PERFORMANSI</span>
+                <h2>Veteriner Bazlı Ciro</h2>
+                <p>Veterinerlerin tamamladıkları randevulardan sağladıkları toplam ciro.</p>
+            </div>
+
+            <span class="revenue-count">
+                @Model.Veterinarians.Count veteriner
+            </span>
+        </div>
+
+        @if (!Model.Veterinarians.Any())
+        {
+            <div class="revenue-empty">
+                Henüz kayıtlı veteriner bulunmuyor.
+            </div>
+        }
+        else
+        {
+            <div class="veterinarian-revenue-grid">
+
+                @foreach (var veterinarian in Model.Veterinarians)
+                {
+                    <article class="veterinarian-revenue-card">
+
+                        <div class="veterinarian-revenue-profile">
+
+                            <div class="veterinarian-revenue-avatar">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+
+                            <div>
+                                <h3>@veterinarian.FullName</h3>
+
+                                <span class="veterinarian-profession">
+                                    @veterinarian.ProfessionName
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="veterinarian-clinic-information">
+
+                            <div>
+                                <i class="fa-solid fa-hospital"></i>
+
+                                <span>
+                                    @veterinarian.ClinicName
+                                </span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-location-dot"></i>
+
+                                <span>
+                                    @veterinarian.ClinicLocation
+                                </span>
+                            </div>
+
+                            <div>
+                                <i class="fa-solid fa-phone"></i>
+
+                                <span>
+                                    @veterinarian.ClinicTelephone
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="veterinarian-revenue-total">
+                            <span>Toplam Kazandırdığı Ciro</span>
+
+                            <strong>
+                                @veterinarian.TotalRevenue.ToString("N2") ₺
+                            </strong>
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+
+    </section>
+
+</div>

@@ -11,7 +11,6 @@
         public static IReadOnlyDictionary<int, IReadOnlyList<VeterinarianAvailabilitySeed>> Schedules { get; } =
             new Dictionary<int, IReadOnlyList<VeterinarianAvailabilitySeed>>
             {
-                // Program 0
                 [0] = new List<VeterinarianAvailabilitySeed>
                 {
                 new(DayOfWeek.Monday,    new(9, 0),  new(12, 0)),
@@ -29,7 +28,6 @@
                 new(DayOfWeek.Saturday,  new(9, 0),  new(13, 0))
                 },
 
-                // Program 1
                 [1] = new List<VeterinarianAvailabilitySeed>
                 {
                 new(DayOfWeek.Monday,    new(10, 0), new(13, 0)),
@@ -44,7 +42,6 @@
                 new(DayOfWeek.Saturday,  new(9, 0),  new(13, 0))
                 },
 
-                // Program 2
                 [2] = new List<VeterinarianAvailabilitySeed>
                 {
                 new(DayOfWeek.Tuesday,   new(9, 0),  new(12, 0)),
@@ -59,7 +56,6 @@
                 new(DayOfWeek.Saturday,  new(9, 0),  new(13, 0))
                 },
 
-                // Program 3
                 [3] = new List<VeterinarianAvailabilitySeed>
                 {
                 new(DayOfWeek.Monday,    new(9, 0),  new(12, 0)),

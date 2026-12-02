@@ -80,6 +80,32 @@ namespace ClinicManagement.Services
                 .ToListAsync();
         }
 
+        // bir de zamana göre filtreleme de ekleyelim mcp de kullanmak için
+
+        public async Task<List<Veterinarian>> GetVeterinarianByClinicServiceAndDateAsync(
+            int clinicId,
+            int serviceId,
+            DayOfWeek appointmentDate)
+        {
+            return await _context.Veterinarians
+                .Where(x =>
+                    x.ClinicId == clinicId &&
+                    x.User.IsActivate &&
+                    _context.VeterinarianServices.Any(vs =>
+                        vs.VeterinarianId == x.Id &&
+                        vs.ServiceId == serviceId
+                    ) &&
+                    _context.VeterinarianAvailabilities.Any(va =>
+                        va.VeterinarianId == x.Id &&
+                        va.DayOfWeek == appointmentDate
+                    )
+                )
+                .Include(x => x.User)
+                .Include(x => x.Profession)
+                .Include(x => x.Clinic)
+                .ToListAsync();
+        }
+
         public async Task<List<Veterinarian>> GetAllVeterinariansAsync()
         {
             return await _context.Veterinarians

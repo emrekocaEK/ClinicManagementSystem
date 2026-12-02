@@ -30,6 +30,30 @@ builder.Services.AddScoped<VaccinationRecordServices>();
 builder.Services.AddScoped<VeterinarianAvailabilityServices>();
 builder.Services.AddScoped<VeterinarianServices>();
 
+// Settings the Mcp
+
+// Gemini API configuration
+var geminiApiKey = builder.Configuration["Gemini:ApiKey"];
+
+if (string.IsNullOrWhiteSpace(geminiApiKey))
+    throw new InvalidOperationException("Gemini API key bulunamadı.");
+
+builder.Services.AddHttpClient("Gemini", client =>
+{
+    client.BaseAddress = new Uri(
+        "https://generativelanguage.googleapis.com/"
+    );
+
+    client.DefaultRequestHeaders.Add(
+        "x-goog-api-key",
+        geminiApiKey
+    );
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 
 
 // cookie and authorization
@@ -63,6 +87,9 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+// including Mcp to App
+
+app.MapMcp("/mcp");
 
 // default değerleri program build edildikten sonra yapıyoruz.
 using (var scope = app.Services.CreateScope())
