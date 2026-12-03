@@ -208,5 +208,5 @@ C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\ModelContextProtocol.dll
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\ModelContextProtocol.AspNetCore.dll
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\ModelContextProtocol.Core.dll
-C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\70h7dlv9mf-{0}-yzsfofjdni-yzsfofjdni.gz
-C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\7a70bltgid-{0}-b0lfclomp1-b0lfclomp1.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\70h7dlv9mf-{0}-ljctny47cf-ljctny47cf.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\7a70bltgid-{0}-ud7hmf9uno-ud7hmf9uno.gz

@@ -210,7 +210,11 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     <!-- Fixed navbar nedeniyle içerik başlangıç boşluğu -->
     <div class="clinic-header-spacer"></div>
 
-
+	@if (isAuthenticated)
+	{
+		<partial name="_McpAssistant" />
+	}
+    
 
 
     <!-- PAGE CONTENT -->
@@ -237,15 +241,14 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
     </footer>
 
     <!-- SCRIPTS -->
-    <partial name="_McpAssistant" />
 
-    <script src="~/js/mcp-assistant.js" asp-append-version="true"></script>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/navbar.js" asp-append-version="true"></script>
+    <script src="~/js/mcp-assistant.js" asp-append-version="true"></script>
     @* <script src="~/js/animal-create.js" asp-append-version="true"></script> *@
     @* <script src="~/js/animal-update.js" asp-append-version="true"></script> *@
     <script src="~/js/appointment-create.js" asp-append-version="true"></script>

@@ -50,15 +50,6 @@
                     <i class="fa-solid fa-robot"></i>
                 </div>
 
-                <div class="mcp-message-content">
-                    <p>Merhaba! 👋</p>
-
-                    <p>
-                        Veteriner kliniğinizle ilgili işlemlerde
-                        size yardımcı olabilirim. Bugün ne yapmak istersiniz?
-                    </p>
-                </div>
-
             </div>
 
         </div>
@@ -74,7 +65,11 @@
 
         </div>
 
-        <form id="mcpAssistantForm" class="mcp-assistant-input-area">
+        <form id="mcpAssistantForm"
+              class="mcp-assistant-input-area"
+              data-send-url="@Url.Action("SendMessage", "Assistant")">
+
+            @Html.AntiForgeryToken()
 
             <textarea id="mcpAssistantInput"
                       rows="1"
@@ -82,9 +77,7 @@
                       placeholder="Mesajınızı yazın..."
                       aria-label="Mesajınızı yazın"></textarea>
 
-            <button type="submit"
-                    id="mcpAssistantSend"
-                    aria-label="Mesaj gönder">
+            <button type="submit" id="mcpAssistantSend">
                 <i class="fa-solid fa-paper-plane"></i>
             </button>
 
@@ -97,3 +90,7 @@
     </section>
 
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

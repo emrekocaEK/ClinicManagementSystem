@@ -127,9 +127,11 @@
     flex: 1;
     flex-direction: column;
     gap: 15px;
+    min-height: 0;
+    max-height: 230px;
     padding: 18px;
     overflow-y: auto;
-    background: #f8f9fc;
+    scroll-behavior: smooth;
 }
 
 .mcp-message {
@@ -254,6 +256,24 @@
         border-radius: 12px;
         cursor: pointer;
     }
+
+/* User Messages */
+
+.mcp-user-message {
+    justify-content: flex-end;
+}
+
+    .mcp-user-message .mcp-message-content {
+        color: #fff;
+        background: linear-gradient(115deg, #469fe9, #625be8);
+        border: none;
+        border-radius: 14px 4px 14px 14px;
+    }
+
+.mcp-message-content {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
 
 /* FOOTER */
 

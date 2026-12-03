@@ -30,6 +30,8 @@ builder.Services.AddScoped<VaccinationRecordServices>();
 builder.Services.AddScoped<VeterinarianAvailabilityServices>();
 builder.Services.AddScoped<VeterinarianServices>();
 
+builder.Services.AddScoped<GeminiAssistantServices>();
+
 // Settings the Mcp
 
 // Gemini API configuration
@@ -78,6 +80,8 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddHttpContextAccessor();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -88,8 +92,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 // including Mcp to App
-
-app.MapMcp("/mcp");
 
 // default değerleri program build edildikten sonra yapıyoruz.
 using (var scope = app.Services.CreateScope())
@@ -105,6 +107,8 @@ app.UseRouting();
 
 app.UseAuthentication(); // Kimlik doğrulama
 app.UseAuthorization();
+
+app.MapMcp("/mcp");
 
 app.MapStaticAssets();
 
