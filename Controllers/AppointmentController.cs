@@ -5,6 +5,8 @@ using ClinicManagement.Mappers;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 using ClinicManagement.ViewModels.Appointment;
+using ClinicManagement.ViewModels.Vaccine;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
 using System.Security.Claims;
@@ -137,7 +139,7 @@ namespace ClinicManagement.Controllers
             TempData[result ? "SuccessMessage" : "ErrorMessage"] =
                 result ? "Randevu onaylandı." : "Randevu onaylanamadı.";
 
-            return RedirectToAction(nameof(Management));
+            return RedirectToAction("Management");
         }
 
         [HttpPost]
@@ -152,7 +154,7 @@ namespace ClinicManagement.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Reddetme bilgileri geçersiz.";
-                return RedirectToAction(nameof(Management));
+                return RedirectToAction("Management");
             }
 
             RejectAppointmentDto dto = new()
@@ -167,7 +169,7 @@ namespace ClinicManagement.Controllers
             TempData[result ? "SuccessMessage" : "ErrorMessage"] =
                 result ? "Randevu reddedildi." : "Randevu reddedilemedi.";
 
-            return RedirectToAction(nameof(Management));
+            return RedirectToAction("Management");
         }
 
         [HttpPost]
@@ -182,7 +184,7 @@ namespace ClinicManagement.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Muayene bilgileri geçersiz.";
-                return RedirectToAction(nameof(Management));
+                return RedirectToAction("Management");
             }
 
             ExaminationAppointmentDto dto = new()
@@ -197,9 +199,41 @@ namespace ClinicManagement.Controllers
             TempData[result ? "SuccessMessage" : "ErrorMessage"] =
                 result ? "Muayene tamamlandı." : "Muayene tamamlanamadı.";
 
-            return RedirectToAction(nameof(Management));
+            return RedirectToAction("Management");
         }
 
+        // aşı kaydı oluşturma 
+
+        [HttpPost]
+        [Authorize(Roles = "Veterinarian")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateVaccinationRecord(
+            CreateVaccinationRecordViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Aşı bilgilerini kontrol ediniz.";
+                return RedirectToAction("Management");
+            }
+
+            var veterinarian = await GetCurrentVeterinarianAsync();
+
+            if (veterinarian == null)
+                return Forbid();
+
+            CreateVaccinationRecordDto dto =
+                VaccinationRecordMapper.ToCreateDto(viewModel);
+
+            bool result = await _vaccinationRecordServices
+                .CreateVaccinationRecordAsync(dto);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result
+                    ? "Aşı kaydı başarıyla oluşturuldu."
+                    : "Aşı kaydı oluşturulamadı.";
+
+            return RedirectToAction("Management");
+        }
 
 
         [HttpPost]

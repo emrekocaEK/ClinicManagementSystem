@@ -137,7 +137,7 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
                            class="clinic-nav-link @(currentController == "Animal" ? "active" : "" )">
                             Hayvanlarım
                         </a>
-
+                            if (User.IsInRole("Admin"))
                             {
                                 <a asp-controller="Management"
                                    asp-action="Index"

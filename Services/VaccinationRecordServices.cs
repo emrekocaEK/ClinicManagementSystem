@@ -2,6 +2,7 @@
 using ClinicManagement.DTOs;
 using ClinicManagement.Enums;
 using ClinicManagement.Models;
+using ClinicManagement.Utility;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -77,15 +78,23 @@ namespace ClinicManagement.Services
             if (appointmentInfo == null)
                 return false;
 
+            // veritabanına utc haline dönüştürmemiz için Utilizerdaki fonksiyonu kullanıyoruz 
+            DateTime applicationDateUtc =
+                TimeConverterUtility.ConvertToUtc(newVaccinationRecord.ApplicationDate);
+
+            DateTime? nextDoseDateUtc =
+                newVaccinationRecord.NextDoseDate.HasValue
+                    ? TimeConverterUtility.ConvertToUtc(newVaccinationRecord.NextDoseDate.Value) : null;
+
             VaccinationRecord vaccinationRecord = new VaccinationRecord
             {
                 AnimalId = appointmentInfo.AnimalId,
                 VeterinarianId = appointmentInfo.VeterinarianId,
                 AppointmentId = newVaccinationRecord.AppointmentId,
                 VaccineName = newVaccinationRecord.VaccineName,
-                ApplicationDate = newVaccinationRecord.ApplicationDate,
-                NextDoseDate = newVaccinationRecord.NextDoseDate
-            };  
+                ApplicationDate = applicationDateUtc,
+                NextDoseDate = nextDoseDateUtc
+            };
 
             await _context.VaccinationRecords.AddAsync(vaccinationRecord);
 

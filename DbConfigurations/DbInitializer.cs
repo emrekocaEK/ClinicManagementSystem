@@ -74,6 +74,8 @@ namespace ClinicManagement.DbConfigurations
 
             await SeedVeterinariansAsync();
             await SeedVeterinarianAvailabilitiesAsync();
+
+            await SeedAdminAsync();
         }
 
         //public enum UserRoleEnum
@@ -563,6 +565,49 @@ namespace ClinicManagement.DbConfigurations
                 return;
 
             await _context.VeterinarianAvailabilities.AddRangeAsync(schedules);
+
+            await _context.SaveChangesAsync();
+        }
+
+
+        //public class User
+        //{
+        //    public int Id { get; set; }
+        //    public string Name { get; set; } = null!;
+        //    public string Surname { get; set; } = null!;
+        //    public string Email { get; set; } = null!;
+        //    public string Password { get; set; } = null!;
+        //    public string? PhoneNumber { get; set; }
+        //    public int RoleId { get; set; }
+        //    public Role Role { get; set; } = null!;
+        //    public bool IsActivate { get; set; }
+        //    public DateTime CreatedAt { get; set; }
+        //}
+        private async Task SeedAdminAsync()
+        {
+            int Role_Id = await _context.Roles.Where(x => x.Name == UserRoleEnum.Admin.ToString())
+                .Select(x => x.Id)
+                .FirstOrDefaultAsync();
+
+            if (Role_Id == 0)
+                throw new Exception("Admin rolü bulunamadı.");
+
+            bool is_admin_exist = await _context.Users.Where(x => x.Email == "b241210375@sakarya.edu.tr").AnyAsync();
+
+            if (is_admin_exist)
+                return;
+
+            _context.Users.Add(new User
+            {
+                Name = "Emre",
+                Surname = "Koca",
+                Email = "b241210375@sakarya.edu.tr",
+                Password = HashUtility.hashPassword("sau"),
+                PhoneNumber = "5412339055",
+                RoleId = Role_Id,
+                IsActivate = true,
+                CreatedAt = DateTime.UtcNow
+            });
 
             await _context.SaveChangesAsync();
         }
