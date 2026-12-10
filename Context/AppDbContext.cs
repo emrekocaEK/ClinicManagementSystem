@@ -42,6 +42,24 @@ namespace ClinicManagement.Context
             modelBuilder.Entity<ClinicService>()
                 .HasIndex(x => new { x.ClinicId, x.ServiceId })
                 .IsUnique();
+
+            modelBuilder.Entity<Species>()
+                .HasMany<Breed>()
+                .WithOne(x => x.Species)
+                .HasForeignKey(x => x.SpeciesId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Animal>()
+                .HasOne(x => x.Species)
+                .WithMany()
+                .HasForeignKey(x => x.SpeciesId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Animal>()
+                .HasOne(x => x.Breed)
+                .WithMany()
+                .HasForeignKey(x => x.BreedId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
     }

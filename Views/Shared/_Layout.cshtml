@@ -3,6 +3,8 @@
 
     string? currentController =
         ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 
 @* 
@@ -113,7 +115,7 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
 
                         <a asp-controller="Service"
                            asp-action="Index"
-                           class="clinic-nav-link @(currentController == "Service" ? "active" : "" )">
+                           class="clinic-nav-link @(currentController == "Service" && currentAction == "Index" ? "active" : "")">
                             Hizmetler
                         </a>
 
@@ -143,6 +145,23 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
                                    asp-action="Index"
                                    class="clinic-nav-link @(currentController == "Management" ? "active" : "")">
                                     Yönetim
+                                </a>
+                            }
+
+                            if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Species"
+                                   asp-action="Index"
+                                   class="clinic-nav-link @(currentController == "Species" ? "active" : "")">
+                                    Tür Yönetimi
+                                </a>
+							}
+                            if (User.IsInRole("Admin"))
+                            {
+                                <a asp-controller="Service"
+                                   asp-action="Management"
+                                   class="clinic-nav-link @(currentController == "Service" && currentAction == "Management" ? "active" : "")">
+                                    Servis Yönetimi
                                 </a>
                             }
 

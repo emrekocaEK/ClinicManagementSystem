@@ -1,0 +1,427 @@
+﻿@model ClinicManagement.ViewModels.Service.ServiceManagementViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Hizmet Yönetimi";
+}
+
+<link rel="stylesheet" href="~/css/service-management.css" asp-append-version="true" />
+
+<div class="service-management">
+
+    <!-- Header -->
+    <div class="service-header">
+        <div>
+            <span class="service-eyebrow">YÖNETİM PANELİ</span>
+            <h2>Hizmet Yönetimi</h2>
+            <p>Veteriner kliniği hizmetlerini ekleyin ve düzenleyin.</p>
+        </div>
+
+        <button type="button"
+                class="service-primary-button"
+                data-bs-toggle="modal"
+                data-bs-target="#createServiceModal">
+            <i class="fa-solid fa-plus"></i>
+            Yeni Hizmet
+        </button>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="service-alert success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="service-alert error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="service-statistics">
+
+        <div class="service-stat-card">
+            <div class="service-stat-icon">
+                <i class="fa-solid fa-list"></i>
+            </div>
+            <div>
+                <span>Toplam Hizmet</span>
+                <strong>@Model.TotalServices</strong>
+            </div>
+        </div>
+
+        <div class="service-stat-card">
+            <div class="service-stat-icon active-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <span>Aktif Hizmet</span>
+                <strong>@Model.ActiveServices</strong>
+            </div>
+        </div>
+
+        <div class="service-stat-card">
+            <div class="service-stat-icon passive-icon">
+                <i class="fa-solid fa-pause"></i>
+            </div>
+            <div>
+                <span>Pasif Hizmet</span>
+                <strong>@Model.PassiveServices</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Service List -->
+    <div class="service-list-container">
+
+        <div class="service-list-header">
+            <div>
+                <h3>Kayıtlı Hizmetler</h3>
+                <p>Sistemdeki bütün hizmetleri buradan yönetebilirsiniz.</p>
+            </div>
+
+            <span class="service-count">
+                @Model.TotalServices kayıt
+            </span>
+        </div>
+
+        @if (Model.Services.Any())
+        {
+            <div class="table-responsive">
+                <table class="service-table">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Süre</th>
+                            <th>Ücret</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var service in Model.Services)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="service-name-cell">
+                                        <strong>@service.Name</strong>
+                                        <span>@service.Description</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="service-duration">
+                                        <i class="fa-regular fa-clock"></i>
+                                        @service.Duration dk.
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong class="service-price">
+                                        @service.Price.ToString("N2") ₺
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @if (service.IsActive)
+                                    {
+                                        <span class="service-status active">
+                                            Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="service-status passive">
+                                            Pasif
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="service-actions">
+
+                                        <button type="button"
+                                                class="service-edit-button js-edit-service"
+                                                data-id="@service.Id"
+                                                data-name="@service.Name"
+                                                data-price="@service.Price.ToString(CultureInfo.InvariantCulture)"
+                                                data-duration="@service.Duration"
+                                                data-description="@service.Description"
+                                                data-active="@service.IsActive.ToString().ToLowerInvariant()"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#updateServiceModal"
+                                                title="Düzenle">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+
+                                        <form asp-controller="Service"
+                                              asp-action="RemoveService"
+                                              method="post"
+                                              onsubmit="return confirm('Bu hizmeti silmek veya pasife almak istediğinize emin misiniz?')">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="serviceId"
+                                                   value="@service.Id" />
+
+                                            <button type="submit"
+                                                    class="service-delete-button"
+                                                    title="Sil / Pasife Al">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="service-empty">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <h4>Henüz hizmet bulunmuyor</h4>
+                <p>Yeni Hizmet butonunu kullanarak ilk hizmetinizi ekleyebilirsiniz.</p>
+            </div>
+        }
+
+    </div>
+</div>
+
+
+<!-- CREATE MODAL -->
+<div class="modal fade"
+     id="createServiceModal"
+     tabindex="-1"
+     aria-labelledby="createServiceModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content service-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="createServiceModalLabel">
+                        Yeni Hizmet Oluştur
+                    </h5>
+                    <p>Hizmet bilgilerini eksiksiz doldurun.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Service"
+                  asp-action="CreateService"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <div class="service-form-field">
+                        <label>Hizmet Adı</label>
+                        <input type="text"
+                               name="Name"
+                               value="@Model.CreateService.Name"
+                               placeholder="Örn. Genel Muayene"
+                               maxlength="150"
+                               required />
+                    </div>
+
+                    <div class="service-form-row">
+
+                        <div class="service-form-field">
+                            <label>Ücret (₺)</label>
+                            <input type="number"
+                                   name="Price"
+                                   value="@Model.CreateService.Price.ToString(CultureInfo.InvariantCulture)"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="750"
+                                   required />
+                        </div>
+
+                        <div class="service-form-field">
+                            <label>Süre (Dakika)</label>
+                            <input type="number"
+                                   name="Duration"
+                                   value="@(Model.CreateService.Duration == 0 ? "" : Model.CreateService.Duration.ToString())"
+                                   min="1"
+                                   placeholder="30"
+                                   required />
+                        </div>
+
+                    </div>
+
+                    <div class="service-form-field">
+                        <label>Açıklama</label>
+                        <textarea name="Description"
+                                  rows="3"
+                                  placeholder="Hizmet hakkında kısa açıklama...">@Model.CreateService.Description</textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="service-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit" class="service-primary-button">
+                        <i class="fa-solid fa-plus"></i>
+                        Hizmet Oluştur
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- UPDATE MODAL -->
+<div class="modal fade"
+     id="updateServiceModal"
+     tabindex="-1"
+     aria-labelledby="updateServiceModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content service-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="updateServiceModalLabel">
+                        Hizmeti Düzenle
+                    </h5>
+                    <p>Hizmet bilgilerini güncelleyebilirsiniz.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Service"
+                  asp-action="UpdateService"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <input type="hidden"
+                           name="Id"
+                           id="edit-id"
+                           value="@Model.UpdateService.Id" />
+
+                    <div class="service-form-field">
+                        <label>Hizmet Adı</label>
+                        <input type="text"
+                               name="Name"
+                               id="edit-name"
+                               value="@Model.UpdateService.Name"
+                               maxlength="150"
+                               required />
+                    </div>
+
+                    <div class="service-form-row">
+
+                        <div class="service-form-field">
+                            <label>Ücret (₺)</label>
+                            <input type="number"
+                                   name="Price"
+                                   id="edit-price"
+                                   value="@Model.UpdateService.Price.ToString(CultureInfo.InvariantCulture)"
+                                   min="0.01"
+                                   step="0.01"
+                                   required />
+                        </div>
+
+                        <div class="service-form-field">
+                            <label>Süre (Dakika)</label>
+                            <input type="number"
+                                   name="Duration"
+                                   id="edit-duration"
+                                   value="@Model.UpdateService.Duration"
+                                   min="1"
+                                   required />
+                        </div>
+
+                    </div>
+
+                    <div class="service-form-field">
+                        <label>Açıklama</label>
+                        <textarea name="Description"
+                                  id="edit-description"
+                                  rows="3">@Model.UpdateService.Description</textarea>
+                    </div>
+
+                    <div class="service-active-toggle">
+                        <div>
+                            <strong>Hizmet Durumu</strong>
+                            <span>Hizmetin kullanıcılar tarafından seçilebilir olmasını belirler.</span>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   name="IsActive"
+                                   id="edit-active"
+                                   value="true"
+                                   checked="@(Model.UpdateService.IsActive ? "checked" : null)" />
+
+                            <input type="hidden"
+                                   name="IsActive"
+                                   value="false" />
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="service-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit" class="service-primary-button">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/service-management.js" asp-append-version="true"></script>
+}

@@ -210,3 +210,9 @@ C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\bin\Debug\net10.0\ModelContextProtocol.Core.dll
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\70h7dlv9mf-{0}-ljctny47cf-ljctny47cf.gz
 C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\7a70bltgid-{0}-ud7hmf9uno-ud7hmf9uno.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\ksuqtmp3d1-{0}-2gun72k3sm-2gun72k3sm.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\m0mgc1qpr3-{0}-jj3byxmqd1-jj3byxmqd1.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\6pfzj40raz-{0}-32gzytpszm-32gzytpszm.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\8kfxifl6sz-{0}-ofczpta34k-ofczpta34k.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\il6d1cg50s-{0}-law2680nez-law2680nez.gz
+C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\obj\Debug\net10.0\compressed\32x8rpafeo-{0}-bgqh9xxaph-bgqh9xxaph.gz

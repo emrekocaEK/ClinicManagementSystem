@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ClinicManagement.ViewModels.Breed;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ClinicManagement.ViewModels.Animal

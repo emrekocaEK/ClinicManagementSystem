@@ -1,4 +1,5 @@
-﻿using ClinicManagement.Models;
+﻿using ClinicManagement.DTOs;
+using ClinicManagement.Models;
 using ClinicManagement.ViewModels.Service;
 
 namespace ClinicManagement.Mappers
@@ -27,6 +28,32 @@ namespace ClinicManagement.Mappers
                 Price = service.Price,
                 Duration = service.Duration,
                 IsActive = service.IsActive
+            };
+        }
+
+        public static CreateServiceDto ToCreateDto(
+            CreateServiceViewModel viewModel)
+        {
+            return new CreateServiceDto
+            {
+                Name = viewModel.Name.Trim(),
+                Price = viewModel.Price,
+                Description = viewModel.Description,
+                Duration = viewModel.Duration
+            };
+        }
+
+        public static UpdateServiceDto ToUpdateDto(
+            UpdateServiceViewModel viewModel)
+        {
+            return new UpdateServiceDto
+            {
+                Id = viewModel.Id,
+                Name = viewModel.Name.Trim(),
+                Price = viewModel.Price,
+                Description = viewModel.Description,
+                Duration = viewModel.Duration,
+                IsActive = viewModel.IsActive
             };
         }
     }

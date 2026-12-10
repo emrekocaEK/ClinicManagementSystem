@@ -2,6 +2,7 @@
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 using ClinicManagement.ViewModels.Animal;
+using ClinicManagement.ViewModels.Breed;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ClinicManagement.Mappers

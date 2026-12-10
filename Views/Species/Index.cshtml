@@ -1,0 +1,323 @@
+﻿
+@model ClinicManagement.ViewModels.Species.SpeciesManagementViewModel
+
+@{
+    ViewData["Title"] = "Tür Yönetimi";
+}
+
+<link rel="stylesheet"
+      href="~/css/species-management.css"
+      asp-append-version="true" />
+
+<div class="species-management"
+     data-open-create-modal="@(ViewData["OpenCreateModal"] is true ? "true" : "false")"
+     data-open-edit-modal="@(ViewData["OpenEditModal"] is true ? "true" : "false")">
+
+    <!-- Header -->
+    <div class="species-header">
+        <div>
+            <span class="species-eyebrow">YÖNETİM PANELİ</span>
+            <h2>Hayvan Türleri</h2>
+            <p>Sistemde kayıtlı hayvan türlerini buradan yönetebilirsiniz.</p>
+        </div>
+
+        <button type="button"
+                class="species-primary-button"
+                data-bs-toggle="modal"
+                data-bs-target="#createSpeciesModal">
+            <i class="fa-solid fa-plus"></i>
+            Yeni Tür Ekle
+        </button>
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="species-alert success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="species-alert error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="species-statistics">
+        <div class="species-stat-card">
+            <div class="species-stat-icon">
+                <i class="fa-solid fa-paw"></i>
+            </div>
+            <div>
+                <span>Toplam Tür</span>
+                <strong>@Model.Species.Count</strong>
+            </div>
+        </div>
+
+        <div class="species-stat-card">
+            <div class="species-stat-icon breed-icon">
+                <i class="fa-solid fa-list"></i>
+            </div>
+            <div>
+                <span>Toplam Irk</span>
+                <strong>@Model.Species.Sum(x => x.BreedCount)</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Species Cards -->
+    <div class="species-list-header">
+        <div>
+            <h3>Kayıtlı Türler</h3>
+            <p>Bir türü seçerek ona ait ırkları yönetebilirsiniz.</p>
+        </div>
+
+        <span class="species-count">
+            @Model.Species.Count kayıt
+        </span>
+    </div>
+
+    @if (Model.Species.Any())
+    {
+        <div class="species-grid">
+
+            @foreach (var species in Model.Species)
+            {
+                <article class="species-card">
+
+                    <div class="species-card-top">
+                        <div class="species-card-icon">
+                            <i class="fa-solid fa-paw"></i>
+                        </div>
+
+                        <span class="species-id">
+                            #@species.Id
+                        </span>
+                    </div>
+
+                    <div class="species-card-content">
+                        <h4>@species.Name</h4>
+
+                        <p>
+                            <i class="fa-solid fa-list"></i>
+                            @species.BreedCount kayıtlı ırk
+                        </p>
+                    </div>
+
+                    <div class="species-card-actions">
+
+                        <a asp-controller="Breed"
+                           asp-action="Index"
+                           asp-route-speciesId="@species.Id"
+                           class="species-manage-breeds-button">
+                            Irkları Yönet
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                        <div class="species-secondary-actions">
+
+                            <button type="button"
+                                    class="species-edit-button js-edit-species"
+                                    data-id="@species.Id"
+                                    data-name="@species.Name"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#updateSpeciesModal">
+                                <i class="fa-solid fa-pen"></i>
+                                Düzenle
+                            </button>
+
+                            <form asp-controller="Species"
+                                  asp-action="RemoveSpecies"
+                                  method="post"
+                                  onsubmit="return confirm('Bu türü silmek istediğinize emin misiniz? Kullanılan türler silinemez.')">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="speciesId"
+                                       value="@species.Id" />
+
+                                <button type="submit"
+                                        class="species-delete-button">
+                                    <i class="fa-solid fa-trash"></i>
+                                    Sil
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="species-empty">
+            <i class="fa-solid fa-paw"></i>
+            <h4>Henüz tür bulunmuyor</h4>
+            <p>Yeni Tür Ekle butonundan ilk türünüzü oluşturabilirsiniz.</p>
+        </div>
+    }
+
+</div>
+
+
+<!-- CREATE SPECIES MODAL -->
+<div class="modal fade"
+     id="createSpeciesModal"
+     tabindex="-1"
+     aria-labelledby="createSpeciesModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content species-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="createSpeciesModalLabel">
+                        Yeni Tür Oluştur
+                    </h5>
+                    <p>Sisteme yeni bir hayvan türü ekleyin.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Species"
+                  asp-action="CreateSpecies"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <div class="species-form-field">
+                        <label asp-for="CreateSpecies.Name">
+                            Tür Adı
+                        </label>
+
+                        <input asp-for="CreateSpecies.Name"
+                               class="form-control"
+                               placeholder="Örn. Kedi"
+                               maxlength="100" />
+
+                        <span asp-validation-for="CreateSpecies.Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="species-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="species-primary-button">
+                        <i class="fa-solid fa-plus"></i>
+                        Tür Oluştur
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- UPDATE SPECIES MODAL -->
+<div class="modal fade"
+     id="updateSpeciesModal"
+     tabindex="-1"
+     aria-labelledby="updateSpeciesModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content species-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="updateSpeciesModalLabel">
+                        Türü Düzenle
+                    </h5>
+                    <p>Tür adını güncelleyebilirsiniz.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Species"
+                  asp-action="UpdateSpecies"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <input type="hidden"
+                           asp-for="UpdateSpecies.Id"
+                           id="edit-species-id" />
+
+                    <div class="species-form-field">
+                        <label asp-for="UpdateSpecies.Name">
+                            Tür Adı
+                        </label>
+
+                        <input asp-for="UpdateSpecies.Name"
+                               id="edit-species-name"
+                               class="form-control"
+                               placeholder="Tür adı"
+                               maxlength="100" />
+
+                        <span asp-validation-for="UpdateSpecies.Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="species-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="species-primary-button">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/species-management.js"
+            asp-append-version="true"></script>
+}

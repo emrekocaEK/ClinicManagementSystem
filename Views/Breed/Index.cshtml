@@ -1,0 +1,330 @@
+﻿
+@model ClinicManagement.ViewModels.Breed.BreedManagementViewModel
+
+@{
+    ViewData["Title"] = "Irk Yönetimi";
+}
+
+<link rel="stylesheet"
+      href="~/css/breed-management.css"
+      asp-append-version="true" />
+
+<div class="breed-management"
+     data-open-create-modal="@(ViewData["OpenCreateModal"] is true ? "true" : "false")"
+     data-open-edit-modal="@(ViewData["OpenEditModal"] is true ? "true" : "false")">
+
+    <!-- Header -->
+    <div class="breed-header">
+        <div>
+            <a asp-controller="Species"
+               asp-action="Index"
+               class="breed-back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Tür Yönetimine Dön
+            </a>
+
+            <span class="breed-eyebrow">TÜR YÖNETİMİ / IRKLAR</span>
+
+            <h2>@Model.SpeciesName Irkları</h2>
+
+            <p>
+                @Model.SpeciesName türüne ait ırkları buradan yönetebilirsiniz.
+            </p>
+        </div>
+
+        <button type="button"
+                class="breed-primary-button"
+                data-bs-toggle="modal"
+                data-bs-target="#createBreedModal">
+            <i class="fa-solid fa-plus"></i>
+            Yeni Irk Ekle
+        </button>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="breed-alert success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="breed-alert error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Statistics -->
+    <div class="breed-statistics">
+        <div class="breed-stat-card">
+            <div class="breed-stat-icon">
+                <i class="fa-solid fa-list"></i>
+            </div>
+            <div>
+                <span>Toplam Irk</span>
+                <strong>@Model.Breeds.Count</strong>
+            </div>
+        </div>
+
+        <div class="breed-stat-card">
+            <div class="breed-stat-icon species-icon">
+                <i class="fa-solid fa-paw"></i>
+            </div>
+            <div>
+                <span>Bağlı Olduğu Tür</span>
+                <strong>@Model.SpeciesName</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breed List -->
+    <div class="breed-list-header">
+        <div>
+            <h3>Kayıtlı Irklar</h3>
+            <p>Bu türe bağlı bütün ırklar aşağıda listelenir.</p>
+        </div>
+
+        <span class="breed-count">
+            @Model.Breeds.Count kayıt
+        </span>
+    </div>
+
+    @if (Model.Breeds.Any())
+    {
+        <div class="breed-grid">
+
+            @foreach (var breed in Model.Breeds)
+            {
+                <article class="breed-card">
+
+                    <div class="breed-card-top">
+                        <div class="breed-card-icon">
+                            <i class="fa-solid fa-paw"></i>
+                        </div>
+
+                        <span class="breed-id">#@breed.Id</span>
+                    </div>
+
+                    <div class="breed-card-content">
+                        <h4>@breed.Name</h4>
+
+                        <span class="breed-species-label">
+                            <i class="fa-solid fa-tag"></i>
+                            @Model.SpeciesName
+                        </span>
+                    </div>
+
+                    <div class="breed-card-actions">
+
+                        <button type="button"
+                                class="breed-edit-button js-edit-breed"
+                                data-id="@breed.Id"
+                                data-name="@breed.Name"
+                                data-bs-toggle="modal"
+                                data-bs-target="#updateBreedModal">
+                            <i class="fa-solid fa-pen"></i>
+                            Düzenle
+                        </button>
+
+                        <form asp-controller="Breed"
+                              asp-action="RemoveBreed"
+                              method="post"
+                              onsubmit="return confirm('Bu ırkı silmek istediğinize emin misiniz? Kullanılan ırklar silinemez.')">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="breedId"
+                                   value="@breed.Id" />
+
+                            <input type="hidden"
+                                   name="speciesId"
+                                   value="@Model.SpeciesId" />
+
+                            <button type="submit"
+                                    class="breed-delete-button">
+                                <i class="fa-solid fa-trash"></i>
+                                Sil
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="breed-empty">
+            <i class="fa-solid fa-paw"></i>
+            <h4>Henüz ırk bulunmuyor</h4>
+            <p>Bu türe ilk ırkı eklemek için Yeni Irk Ekle butonunu kullanabilirsiniz.</p>
+        </div>
+    }
+
+</div>
+
+
+<!-- CREATE BREED MODAL -->
+<div class="modal fade"
+     id="createBreedModal"
+     tabindex="-1"
+     aria-labelledby="createBreedModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content breed-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="createBreedModalLabel">
+                        Yeni Irk Oluştur
+                    </h5>
+                    <p>@Model.SpeciesName türüne yeni ırk ekleyin.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Breed"
+                  asp-action="CreateBreed"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <input type="hidden"
+                           asp-for="CreateBreed.SpeciesId" />
+
+                    <div class="breed-form-field">
+                        <label asp-for="CreateBreed.Name">
+                            Irk Adı
+                        </label>
+
+                        <input asp-for="CreateBreed.Name"
+                               placeholder="Örn. Golden Retriever"
+                               maxlength="100" />
+
+                        <span asp-validation-for="CreateBreed.Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="breed-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="breed-primary-button">
+                        <i class="fa-solid fa-plus"></i>
+                        Irk Oluştur
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- UPDATE BREED MODAL -->
+<div class="modal fade"
+     id="updateBreedModal"
+     tabindex="-1"
+     aria-labelledby="updateBreedModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content breed-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="updateBreedModalLabel">
+                        Irkı Düzenle
+                    </h5>
+                    <p>Irk bilgilerini güncelleyebilirsiniz.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Breed"
+                  asp-action="UpdateBreed"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <input type="hidden"
+                           asp-for="UpdateBreed.Id"
+                           id="edit-breed-id" />
+
+                    <input type="hidden"
+                           asp-for="UpdateBreed.SpeciesId" />
+
+                    <div class="breed-form-field">
+                        <label asp-for="UpdateBreed.Name">
+                            Irk Adı
+                        </label>
+
+                        <input asp-for="UpdateBreed.Name"
+                               id="edit-breed-name"
+                               placeholder="Irk adı"
+                               maxlength="100" />
+
+                        <span asp-validation-for="UpdateBreed.Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="breed-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="breed-primary-button">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/breed-management.js"
+            asp-append-version="true"></script>
+}
