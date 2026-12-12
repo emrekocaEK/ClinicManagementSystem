@@ -3,6 +3,7 @@ using ClinicManagement.Mappers;
 using ClinicManagement.Models;
 using ClinicManagement.Services;
 using ClinicManagement.ViewModels.Clinic;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
@@ -16,18 +17,18 @@ namespace ClinicManagement.Controllers
             _clinicServices = clinicServices;
         }
 
-        // Bütün klinikleri listele
-        [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            var clinics = await _clinicServices.GetAllClinicsAsync();
+        //// Bütün klinikleri listele  bu kısmı kaldırmaya karar verdim 
+        //[HttpGet]
+        //public async Task<IActionResult> Index()
+        //{
+        //    var clinics = await _clinicServices.GetAllClinicsAsync();
 
-            List<ClinicViewModel> model = clinics
-                .Select(x => ClinicMapper.ToViewModel(x))
-                .ToList();
+        //    List<ClinicViewModel> model = clinics
+        //        .Select(x => ClinicMapper.ToViewModel(x))
+        //        .ToList();
 
-            return View(model);
-        }
+        //    return View(model);
+        //}
 
 
         // Klinik oluşturma sayfası
@@ -128,6 +129,101 @@ namespace ClinicManagement.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Management()
+        {
+            var model = await PrepareManagementViewModelAsync();
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateClinic(
+            [Bind(Prefix = "CreateClinic")]
+            CreateClinicViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["OpenCreateModal"] = true;
+
+                var model = await PrepareManagementViewModelAsync();
+                model.CreateClinic = viewModel;
+
+                return View("Management", model);
+            }
+
+            var dto = ClinicMapper.ToCreateDto(viewModel);
+
+            bool result = await _clinicServices.CreateClinicAsync(dto);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result
+                    ? "Klinik başarıyla oluşturuldu."
+                    : "Klinik oluşturulamadı. Aynı isimde bir klinik bulunuyor olabilir.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateClinic(
+            [Bind(Prefix = "UpdateClinic")]
+            UpdateClinicViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewData["OpenEditModal"] = true;
+
+                var model = await PrepareManagementViewModelAsync();
+                model.UpdateClinic = viewModel;
+
+                return View("Management", model);
+            }
+
+            var dto = ClinicMapper.ToUpdateDto(viewModel);
+
+            bool result = await _clinicServices.UpdateClinicAsync(dto);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result
+                    ? "Klinik bilgileri güncellendi."
+                    : "Klinik güncellenemedi.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveClinic(int clinicId)
+        {
+            bool result = await _clinicServices.RemoveClinicAsync(clinicId);
+
+            TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+                result
+                    ? "Klinik başarıyla silindi."
+                    : "Kliniğin veteriner veya randevu kayıtları bulunduğu için silinemiyor.";
+
+            return RedirectToAction(nameof(Management));
+        }
+
+        private async Task<ClinicManagementViewModel>
+            PrepareManagementViewModelAsync()
+        {
+            var clinics = await _clinicServices.GetAllClinicsAsync();
+
+            return new ClinicManagementViewModel
+            {
+                Clinics = clinics
+                    .Select(ClinicMapper.ToViewModel)
+                    .ToList()
+            };
         }
     }
 }

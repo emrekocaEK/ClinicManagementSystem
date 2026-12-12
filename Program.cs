@@ -22,6 +22,7 @@ builder.Services.AddScoped<AppointmentServices>();
 builder.Services.AddScoped<BreedServices>();
 builder.Services.AddScoped<ClinicServices>();
 builder.Services.AddScoped<ClinicServiceServices>();
+builder.Services.AddScoped<ProfessionServices>();
 builder.Services.AddScoped<RoleServices>();
 builder.Services.AddScoped<ServiceServices>();
 builder.Services.AddScoped<SpeciesServices>();

@@ -1,0 +1,237 @@
+﻿
+/* =========================================
+   VETERINARIAN MANAGEMENT
+   ========================================= */
+
+.veterinarian-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    color: #303846;
+}
+
+    .veterinarian-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+    .veterinarian-page .page-title {
+        font-size: 26px;
+        font-weight: 750;
+        margin-bottom: 6px;
+        letter-spacing: -0.6px;
+    }
+
+    .veterinarian-page .page-subtitle {
+        color: #8993a0;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Cards */
+
+    .veterinarian-page .card {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(70, 120, 180, 0.12) !important;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(80, 75, 242, 0.06);
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+
+    .veterinarian-page .card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(70, 120, 180, 0.10);
+        background: rgba(255, 255, 255, 0.65) !important;
+    }
+
+        .veterinarian-page .card-header h5 {
+            font-weight: 700;
+            font-size: 16px;
+            margin: 0;
+        }
+
+    .veterinarian-page .card-body {
+        padding: 24px;
+    }
+
+    /* Form */
+
+    .veterinarian-page .form-label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #505c6d;
+        margin-bottom: 8px;
+    }
+
+    .veterinarian-page .form-control,
+    .veterinarian-page .form-select {
+        min-height: 45px;
+        border-radius: 11px;
+        border: 1px solid #e1e7ef;
+        background-color: #fafbfd;
+        font-size: 14px;
+        padding: 10px 13px;
+        transition: all .2s ease;
+    }
+
+        .veterinarian-page .form-control:focus,
+        .veterinarian-page .form-select:focus {
+            border-color: #74aaf5;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(82, 173, 247, .12);
+        }
+
+    .veterinarian-page .text-danger {
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Buttons */
+
+    .veterinarian-page .btn {
+        border-radius: 11px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 650;
+        transition: all .2s ease;
+    }
+
+    .veterinarian-page .btn-primary {
+        background: linear-gradient(110deg, #504bf2, #398fe9);
+        border: none;
+        box-shadow: 0 5px 14px rgba(80, 75, 242, .18);
+    }
+
+        .veterinarian-page .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(80, 75, 242, .24);
+        }
+
+    .veterinarian-page .btn-outline-secondary {
+        border-color: #dce3eb;
+        color: #687586;
+    }
+
+    /* Table */
+
+    .veterinarian-page .table {
+        margin: 0;
+        font-size: 13px;
+    }
+
+        .veterinarian-page .table thead th {
+            background: #f7f9fc;
+            color: #748194;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            padding: 16px;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        .veterinarian-page .table tbody td {
+            padding: 16px;
+            border-color: #edf0f5;
+            color: #465365;
+        }
+
+        .veterinarian-page .table tbody tr {
+            transition: background .2s ease;
+        }
+
+            .veterinarian-page .table tbody tr:hover {
+                background: #f7faff;
+            }
+
+    /* Availability */
+
+    .veterinarian-page .vet-availability-table th,
+    .veterinarian-page .vet-availability-table td {
+        vertical-align: middle;
+    }
+
+    .veterinarian-page .vet-availability-row {
+        transition: background .2s ease;
+    }
+
+        .veterinarian-page .vet-availability-row.is-working {
+            background: rgba(82, 173, 247, .045);
+        }
+
+        .veterinarian-page .vet-availability-row:not(.is-working) {
+            opacity: .65;
+        }
+
+    .veterinarian-page .form-check-input {
+        width: 19px;
+        height: 19px;
+        cursor: pointer;
+        border-color: #bdc9d8;
+    }
+
+        .veterinarian-page .form-check-input:checked {
+            background-color: #504bf2;
+            border-color: #504bf2;
+        }
+
+    .veterinarian-page .vet-form-feedback {
+        display: none;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        border: 1px solid #f4c4c4;
+        background: #fff4f4;
+        color: #bd4141;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+
+        .veterinarian-page .vet-form-feedback.show {
+            display: block;
+        }
+
+    .veterinarian-page .form-control.is-invalid {
+        border-color: #e24a4a;
+        box-shadow: 0 0 0 3px rgba(226, 74, 74, .08);
+    }
+
+    /* Alerts */
+
+    .veterinarian-page .alert {
+        border-radius: 12px;
+        font-size: 13px;
+    }
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .veterinarian-page {
+        padding: 18px 12px;
+    }
+
+        .veterinarian-page .page-title {
+            font-size: 22px;
+        }
+
+        .veterinarian-page .card-body {
+            padding: 16px;
+        }
+
+        .veterinarian-page .card-header {
+            padding: 16px;
+        }
+
+        .veterinarian-page .table {
+            min-width: 600px;
+        }
+
+        .veterinarian-page .page-header .btn {
+            width: 100%;
+        }
+}

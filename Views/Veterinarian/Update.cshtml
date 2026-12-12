@@ -1,0 +1,423 @@
+﻿
+@model ClinicManagement.ViewModels.Veterinarian.UpdateVeterinarianViewModel
+
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<link rel="stylesheet"
+      href="~/css/veterinarian-management.css"
+      asp-append-version="true" />
+
+<div class="container veterinarian-page">
+
+    <div class="page-header">
+
+        <div>
+            <h2 class="page-title">Veteriner Bilgilerini Düzenle</h2>
+
+            <p class="page-subtitle">
+                Kullanıcı, klinik, uzmanlık ve çalışma saatlerini güncelleyin.
+            </p>
+        </div>
+
+        <a asp-action="Management"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Geri Dön
+        </a>
+
+    </div>
+
+    <form asp-controller="Veterinarian"
+          asp-action="Update"
+          method="post"
+          data-vet-form>
+
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Kullanıcı Bilgileri -->
+        <div class="card">
+
+            <div class="card-header">
+                <h5>
+                    <i class="bi bi-person"></i>
+                    Kullanıcı Bilgileri
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Name" class="form-label">
+                            Ad
+                        </label>
+
+                        <input asp-for="Name" class="form-control" />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Surname" class="form-label">
+                            Soyad
+                        </label>
+
+                        <input asp-for="Surname" class="form-control" />
+
+                        <span asp-validation-for="Surname"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Email" class="form-label">
+                            E-posta
+                        </label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="PhoneNumber" class="form-label">
+                            Telefon
+                        </label>
+
+                        <input asp-for="PhoneNumber"
+                               class="form-control" />
+
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Veteriner Bilgileri -->
+        <div class="card">
+
+            <div class="card-header">
+                <h5>
+                    <i class="bi bi-hospital"></i>
+                    Veteriner Bilgileri
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ProfessionId" class="form-label">
+                            Uzmanlık Alanı
+                        </label>
+
+                        <select asp-for="ProfessionId"
+                                asp-items="Model.Professions"
+                                class="form-select">
+
+                            <option value="">Uzmanlık seçin</option>
+
+                        </select>
+
+                        <span asp-validation-for="ProfessionId"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ClinicId" class="form-label">
+                            Klinik
+                        </label>
+
+                        <select asp-for="ClinicId"
+                                asp-items="Model.Clinics"
+                                class="form-select">
+
+                            <option value="">Klinik seçin</option>
+
+                        </select>
+
+                        <span asp-validation-for="ClinicId"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-12">
+
+                        <label asp-for="LicenseNumber" class="form-label">
+                            Lisans Numarası
+                        </label>
+
+                        <input asp-for="LicenseNumber"
+                               class="form-control" />
+
+                        <span asp-validation-for="LicenseNumber"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Çalışma Saatleri -->
+        <div class="card">
+
+            <div class="card-header d-flex justify-content-between
+                        align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h5>
+                        <i class="bi bi-calendar-week"></i>
+                        Haftalık Çalışma Saatleri
+                    </h5>
+
+                    <small class="text-muted">
+                        Aynı gün için birden fazla saat aralığı tanımlayabilirsiniz.
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        data-add-availability>
+
+                    <i class="bi bi-plus-lg"></i>
+                    Saat Aralığı Ekle
+
+                </button>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="vet-form-feedback"
+                     data-form-feedback
+                     role="alert"
+                     aria-live="polite">
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table vet-availability-table">
+
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+
+                        <tbody data-availability-list>
+
+                            @for (int i = 0; i < Model.Availabilities.Count; i++)
+                            {
+                                <tr data-availability-row>
+
+                                    <td>
+
+                                        <input type="hidden"
+                                               name="Availabilities[@i].Id"
+                                               value="@Model.Availabilities[i].Id"
+                                               data-field="Id" />
+
+                                        <select name="Availabilities[@i].DayOfWeek"
+                                                class="form-select"
+                                                data-field="DayOfWeek">
+
+                                            <option value="1"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Monday ? "selected" : null)">
+                                                Pazartesi
+                                            </option>
+
+                                            <option value="2"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Tuesday ? "selected" : null)">
+                                                Salı
+                                            </option>
+
+                                            <option value="3"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Wednesday ? "selected" : null)">
+                                                Çarşamba
+                                            </option>
+
+                                            <option value="4"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Thursday ? "selected" : null)">
+                                                Perşembe
+                                            </option>
+
+                                            <option value="5"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Friday ? "selected" : null)">
+                                                Cuma
+                                            </option>
+
+                                            <option value="6"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Saturday ? "selected" : null)">
+                                                Cumartesi
+                                            </option>
+
+                                            <option value="0"
+                                                selected="@(Model.Availabilities[i].DayOfWeek == DayOfWeek.Sunday ? "selected" : null)">
+                                                Pazar
+                                            </option>
+
+                                        </select>
+
+                                    </td>
+
+                                    <td>
+
+                                        <input type="time"
+                                               name="Availabilities[@i].StartTime"
+                                               value="@Model.Availabilities[i].StartTime.ToString("HH:mm")"
+                                               class="form-control"
+                                               data-field="StartTime" />
+
+                                    </td>
+
+                                    <td>
+
+                                        <input type="time"
+                                               name="Availabilities[@i].EndTime"
+                                               value="@Model.Availabilities[i].EndTime.ToString("HH:mm")"
+                                               class="form-control"
+                                               data-field="EndTime" />
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm"
+                                                data-remove-availability>
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="text-muted small"
+                     data-empty-message
+                     style="@(Model.Availabilities.Any() ? "display:none" : "")">
+
+                    Henüz çalışma aralığı tanımlanmamış.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a asp-action="Management"
+               class="btn btn-outline-secondary">
+                Vazgeç
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+
+                <i class="bi bi-check-lg"></i>
+                Değişiklikleri Kaydet
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Yeni çalışma aralığı şablonu -->
+<template id="availability-row-template">
+
+    <tr data-availability-row>
+
+        <td>
+
+            <input type="hidden" data-field="Id" value="0" />
+
+            <select class="form-select" data-field="DayOfWeek">
+
+                <option value="1">Pazartesi</option>
+                <option value="2">Salı</option>
+                <option value="3">Çarşamba</option>
+                <option value="4">Perşembe</option>
+                <option value="5">Cuma</option>
+                <option value="6">Cumartesi</option>
+                <option value="0">Pazar</option>
+
+            </select>
+
+        </td>
+
+        <td>
+            <input type="time"
+                   class="form-control"
+                   data-field="StartTime"
+                   value="09:00" />
+        </td>
+
+        <td>
+            <input type="time"
+                   class="form-control"
+                   data-field="EndTime"
+                   value="12:00" />
+        </td>
+
+        <td class="text-end">
+
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    data-remove-availability>
+
+                <i class="bi bi-trash"></i>
+
+            </button>
+
+        </td>
+
+    </tr>
+
+</template>
+
+@section Scripts {
+
+    <script src="~/js/veterinarian-management.js"
+            asp-append-version="true"></script>
+
+    <partial name="_ValidationScriptsPartial" />
+}

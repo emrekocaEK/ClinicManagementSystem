@@ -39,6 +39,15 @@ namespace ClinicManagement.Services
             // randevu ları ilk uygun saatten başlatmak için böyle bir sıralama yapılmıştır.
         }
 
+        public async Task<List<VeterinarianAvailability>> GetVeterinarianAvailabilitiesAsync(int veterinarianId)
+        {
+            return await _context.VeterinarianAvailabilities
+                .Where(x => x.VeterinarianId == veterinarianId && x.IsActive)
+                .OrderBy(x => x.DayOfWeek)
+                .ThenBy(x => x.StartTime)
+                .ToListAsync();
+        }
+
         // çakışma kontrolü için bir method
         private async Task<bool> HasOverlappingAvailabilityAsync(
             int veterinarianId,

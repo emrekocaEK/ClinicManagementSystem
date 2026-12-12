@@ -268,7 +268,8 @@ namespace ClinicManagement.DbConfigurations
                     Location = clinicData.Location,
                     Description = clinicData.Description,
                     ContactAddress = clinicData.ContactAddress,
-                    Telephone = clinicData.Telephone
+                    Telephone = clinicData.Telephone,
+                    IsActive = true
                 };
 
                 _context.Clinics.Add(clinic);

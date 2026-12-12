@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using ClinicManagement.ViewModels.VeterinarianAvailability;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
 namespace ClinicManagement.ViewModels.Veterinarian
@@ -29,5 +30,6 @@ namespace ClinicManagement.ViewModels.Veterinarian
         // Dropdown seçenekleri
         public List<SelectListItem> Professions { get; set; } = new();
         public List<SelectListItem> Clinics { get; set; } = new();
+        public List<VeterinarianAvailabilityViewModel> Availabilities { get; set; } = new();
     }
 }

@@ -167,8 +167,6 @@ namespace ClinicManagement.Services
             if (appointment.State != AppointmentStateEnum.Pending)
                 return false;
 
-            if (appointment.StartAt <= DateTime.UtcNow)
-                return false;
 
             appointment.RejectReason = dto.RejectReason;
             appointment.State = AppointmentStateEnum.Rejected;
@@ -191,8 +189,8 @@ namespace ClinicManagement.Services
             if (appointment.State != AppointmentStateEnum.Confirmed)
                 return false;
 
-            if (appointment.StartAt > DateTime.UtcNow)
-                return false;
+            //if (appointment.StartAt > DateTime.UtcNow)
+            //    return false;   randevu tarihinden önce geldiyse eğer doktor onaylarsa burdan randevu ile hayvan incelenebilir.
 
             appointment.ExaminationNote = dto.ExaminationNote;
             appointment.State = AppointmentStateEnum.Completed;

@@ -16,7 +16,8 @@ namespace ClinicManagement.Mappers
                 Location = clinic.Location,
                 Description = clinic.Description,
                 ContactAddress = clinic.ContactAddress,
-                Telephone = clinic.Telephone
+                Telephone = clinic.Telephone,
+                IsActive = clinic.IsActive
             };
         }
 

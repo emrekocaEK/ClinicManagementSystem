@@ -1,0 +1,461 @@
+﻿
+@model ClinicManagement.ViewModels.Clinic.ClinicManagementViewModel
+
+@{
+    ViewData["Title"] = "Klinik Yönetimi";
+}
+
+<link rel="stylesheet"
+      href="~/css/clinic-management.css"
+      asp-append-version="true" />
+
+<div class="clinic-management"
+     data-open-create-modal="@(ViewData["OpenCreateModal"] is true ? "true" : "false")"
+     data-open-edit-modal="@(ViewData["OpenEditModal"] is true ? "true" : "false")">
+
+    <!-- HEADER -->
+    <div class="clinic-management-header">
+        <div>
+            <span class="clinic-eyebrow">YÖNETİM PANELİ</span>
+            <h2>Klinik Yönetimi</h2>
+            <p>Sistemde kayıtlı klinikleri buradan yönetebilirsiniz.</p>
+        </div>
+
+        <button type="button"
+                class="clinic-primary-button"
+                data-bs-toggle="modal"
+                data-bs-target="#createClinicModal">
+            <i class="fa-solid fa-plus"></i>
+            Yeni Klinik
+        </button>
+    </div>
+
+    <!-- ALERTS -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="clinic-alert success">
+            <i class="fa-solid fa-circle-check"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="clinic-alert error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- STATISTICS -->
+    <div class="clinic-statistics">
+
+        <div class="clinic-stat-card">
+            <div class="clinic-stat-icon">
+                <i class="fa-solid fa-hospital"></i>
+            </div>
+            <div>
+                <span>Toplam Klinik</span>
+                <strong>@Model.TotalClinics</strong>
+            </div>
+        </div>
+
+        <div class="clinic-stat-card">
+            <div class="clinic-stat-icon active-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <span>Aktif Klinik</span>
+                <strong>@Model.ActiveClinics</strong>
+            </div>
+        </div>
+
+        <div class="clinic-stat-card">
+            <div class="clinic-stat-icon passive-icon">
+                <i class="fa-solid fa-pause"></i>
+            </div>
+            <div>
+                <span>Pasif Klinik</span>
+                <strong>@Model.PassiveClinics</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CLINIC LIST -->
+    <div class="clinic-list-header">
+        <div>
+            <h3>Kayıtlı Klinikler</h3>
+            <p>Klinik bilgilerini görüntüleyebilir ve düzenleyebilirsiniz.</p>
+        </div>
+
+        <span class="clinic-count">
+            @Model.TotalClinics kayıt
+        </span>
+    </div>
+
+    @if (Model.Clinics.Any())
+    {
+        <div class="clinic-grid">
+
+            @foreach (var clinic in Model.Clinics)
+            {
+                <article class="clinic-card">
+
+                    <div class="clinic-card-header">
+                        <div class="clinic-card-icon">
+                            <i class="fa-solid fa-hospital"></i>
+                        </div>
+
+                        <div class="clinic-card-status">
+                            @if (clinic.IsActive)
+                            {
+                                <span class="clinic-status active">
+                                    Aktif
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="clinic-status passive">
+                                    Pasif
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="clinic-card-content">
+
+                        <h4>@clinic.Name</h4>
+
+                        <div class="clinic-information">
+                            <span>
+                                <i class="fa-solid fa-location-dot"></i>
+                                @clinic.Location
+                            </span>
+
+                            <span>
+                                <i class="fa-solid fa-phone"></i>
+                                @clinic.Telephone
+                            </span>
+
+                            <span>
+                                <i class="fa-regular fa-envelope"></i>
+                                @clinic.ContactAddress
+                            </span>
+                        </div>
+
+                        <p class="clinic-description">
+                            @clinic.Description
+                        </p>
+
+                    </div>
+
+                    <div class="clinic-card-actions">
+
+                        <button type="button"
+                                class="clinic-edit-button js-edit-clinic"
+                                data-id="@clinic.Id"
+                                data-name="@clinic.Name"
+                                data-location="@clinic.Location"
+                                data-description="@clinic.Description"
+                                data-contact="@clinic.ContactAddress"
+                                data-telephone="@clinic.Telephone"
+                                data-bs-toggle="modal"
+                                data-bs-target="#updateClinicModal">
+
+                            <i class="fa-solid fa-pen"></i>
+                            Düzenle
+                        </button>
+
+                        <form asp-controller="Clinic"
+                              asp-action="RemoveClinic"
+                              method="post"
+                              onsubmit="return confirm('Kliniği silmek istediğinize emin misiniz? İlişkili veteriner veya randevu varsa silme işlemi gerçekleştirilmeyecektir.')">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="clinicId"
+                                   value="@clinic.Id" />
+
+                            <button type="submit"
+                                    class="clinic-delete-button">
+                                <i class="fa-solid fa-trash"></i>
+                                Sil
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="clinic-empty">
+            <i class="fa-solid fa-hospital"></i>
+            <h4>Henüz klinik bulunmuyor</h4>
+            <p>Yeni Klinik butonuyla ilk kliniğinizi oluşturabilirsiniz.</p>
+        </div>
+    }
+
+</div>
+
+
+<!-- CREATE CLINIC MODAL -->
+<div class="modal fade"
+     id="createClinicModal"
+     tabindex="-1"
+     aria-labelledby="createClinicModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content clinic-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="createClinicModalLabel">
+                        Yeni Klinik Oluştur
+                    </h5>
+                    <p>Klinik bilgilerini girerek yeni kayıt oluşturun.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Clinic"
+                  asp-action="CreateClinic"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <div class="clinic-form-grid">
+
+                        <div class="clinic-form-field">
+                            <label asp-for="CreateClinic.Name">
+                                Klinik Adı
+                            </label>
+
+                            <input asp-for="CreateClinic.Name"
+                                   placeholder="Örn. Pati Veteriner Kliniği" />
+
+                            <span asp-validation-for="CreateClinic.Name"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="CreateClinic.Location">
+                                Konum
+                            </label>
+
+                            <input asp-for="CreateClinic.Location"
+                                   placeholder="Şehir / İlçe" />
+
+                            <span asp-validation-for="CreateClinic.Location"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="CreateClinic.Telephone">
+                                Telefon
+                            </label>
+
+                            <input asp-for="CreateClinic.Telephone"
+                                   placeholder="05XX XXX XX XX" />
+
+                            <span asp-validation-for="CreateClinic.Telephone"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="CreateClinic.ContactAddress">
+                                İletişim Adresi
+                            </label>
+
+                            <input asp-for="CreateClinic.ContactAddress"
+                                   placeholder="E-posta veya iletişim adresi" />
+
+                            <span asp-validation-for="CreateClinic.ContactAddress"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field full-width">
+                            <label asp-for="CreateClinic.Description">
+                                Klinik Açıklaması
+                            </label>
+
+                            <textarea asp-for="CreateClinic.Description"
+                                      rows="3"
+                                      placeholder="Klinik hakkında kısa açıklama..."></textarea>
+
+                            <span asp-validation-for="CreateClinic.Description"
+                                  class="text-danger small"></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="clinic-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="clinic-primary-button">
+                        <i class="fa-solid fa-plus"></i>
+                        Klinik Oluştur
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- UPDATE CLINIC MODAL -->
+<div class="modal fade"
+     id="updateClinicModal"
+     tabindex="-1"
+     aria-labelledby="updateClinicModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content clinic-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="updateClinicModalLabel">
+                        Klinik Bilgilerini Düzenle
+                    </h5>
+                    <p>Seçilen kliniğin bilgilerini güncelleyebilirsiniz.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Clinic"
+                  asp-action="UpdateClinic"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger small mb-3"></div>
+
+                    <input type="hidden"
+                           asp-for="UpdateClinic.Id"
+                           id="edit-clinic-id" />
+
+                    <div class="clinic-form-grid">
+
+                        <div class="clinic-form-field">
+                            <label asp-for="UpdateClinic.Name">
+                                Klinik Adı
+                            </label>
+
+                            <input asp-for="UpdateClinic.Name"
+                                   id="edit-clinic-name" />
+
+                            <span asp-validation-for="UpdateClinic.Name"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="UpdateClinic.Location">
+                                Konum
+                            </label>
+
+                            <input asp-for="UpdateClinic.Location"
+                                   id="edit-clinic-location" />
+
+                            <span asp-validation-for="UpdateClinic.Location"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="UpdateClinic.Telephone">
+                                Telefon
+                            </label>
+
+                            <input asp-for="UpdateClinic.Telephone"
+                                   id="edit-clinic-telephone" />
+
+                            <span asp-validation-for="UpdateClinic.Telephone"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field">
+                            <label asp-for="UpdateClinic.ContactAddress">
+                                İletişim Adresi
+                            </label>
+
+                            <input asp-for="UpdateClinic.ContactAddress"
+                                   id="edit-clinic-contact" />
+
+                            <span asp-validation-for="UpdateClinic.ContactAddress"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="clinic-form-field full-width">
+                            <label asp-for="UpdateClinic.Description">
+                                Klinik Açıklaması
+                            </label>
+
+                            <textarea asp-for="UpdateClinic.Description"
+                                      id="edit-clinic-description"
+                                      rows="3"></textarea>
+
+                            <span asp-validation-for="UpdateClinic.Description"
+                                  class="text-danger small"></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="clinic-secondary-button"
+                            data-bs-dismiss="modal">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit"
+                            class="clinic-primary-button">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/clinic-management.js"
+            asp-append-version="true"></script>
+}

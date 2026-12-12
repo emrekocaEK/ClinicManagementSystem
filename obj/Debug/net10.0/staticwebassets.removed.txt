@@ -1,2 +1,0 @@
-C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\wwwroot\css\brand-management.css
-C:\Users\emrek\source\repos\ClinicManagement\ClinicManagement\wwwroot\js\brand-management.js

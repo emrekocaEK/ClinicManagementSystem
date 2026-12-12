@@ -106,6 +106,8 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
 
                     <div class="clinic-nav-links">
 
+                        @if(!User.IsInRole("Admin")){
+
                         <a asp-controller="Home"
                            asp-action="Index"
 						   class="clinic-nav-link @(currentController == "Home" ? "active" : "" )"
@@ -121,16 +123,11 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
 
                         <a asp-controller="Veterinarian"
                            asp-action="Index"
-                           class="clinic-nav-link @(currentController == "Veterinarian" ? "active" : "" )">
+                           class="clinic-nav-link @(currentController == "Veterinarian" && currentAction == "Index" ? "active" : "")">
                             Veterinerler
                         </a>
 
-                        <a asp-controller="Clinic"
-                           asp-action="Index"
-                           class="clinic-nav-link @(currentController == "Clinic" ? "active" : "" )">
-                            Klinikler
-                        </a>
-
+						}
                         @if (isAuthenticated)
                             {
 
@@ -146,44 +143,47 @@ bu en üsteki ifadeyi kullanarak rol kontrolü yapılabilir.
                                    class="clinic-nav-link @(currentController == "Management" ? "active" : "")">
                                     Yönetim
                                 </a>
-                            }
 
-                            if (User.IsInRole("Admin"))
-                            {
+                                <a asp-controller="Clinic"
+                                   asp-action="Management"
+                                   class="clinic-nav-link @(currentController == "Clinic" && currentAction == "Management" ? "active" : "")">
+                                    Klinik Yönetimi
+                                </a>
+
                                 <a asp-controller="Species"
                                    asp-action="Index"
                                    class="clinic-nav-link @(currentController == "Species" ? "active" : "")">
                                     Tür Yönetimi
                                 </a>
-							}
-                            if (User.IsInRole("Admin"))
-                            {
+
                                 <a asp-controller="Service"
                                    asp-action="Management"
                                    class="clinic-nav-link @(currentController == "Service" && currentAction == "Management" ? "active" : "")">
                                     Servis Yönetimi
                                 </a>
+
+                                <a asp-controller="Veterinarian"
+                                   asp-action="Management"
+                                   class="clinic-nav-link @(currentController == "Veterinarian" && currentAction == "Management" ? "active" : "")">
+                                    Veteriner Yönetimi
+                                </a>
+
                             }
 
+                                if(User.IsInRole("Veterinarian")){
+                                <a asp-controller="Appointment"
+                                    asp-action="Management"
+                                   class="clinic-nav-link @(currentController == "Appointment" && currentAction == "Management" ? "active" : "")">
+                                    Randevu Yönetimi
+						        </a>
+                                }
 
-
-                        if(User.IsInRole("Veterinarian")){
-                        <a asp-controller="Appointment"
-                            asp-action="Management"
-                            class="clinic-nav-link @(currentController == "Appointment" ? "active" : "")">
-                            Randevu Yönetimi
-						</a>
-                        }
-                        else
-                        {
-						<a asp-controller="Appointment"
-							asp-action="Index"
-							class="clinic-nav-link @(currentController == "Appointment" ? "active" : "")">
-							Randevular
-						</a>
-                        }
-
-						}
+						        <a asp-controller="Appointment"
+							        asp-action="Index"
+							        class="clinic-nav-link @(currentController == "Appointment" && currentAction == "Index" ? "active" : "")">
+							        Randevular
+						        </a>
+						    }
                     </div>
                 </div>
 

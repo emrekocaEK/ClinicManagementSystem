@@ -20,15 +20,23 @@ namespace ClinicManagement.DTOs
         public int ProfessionId { get; set; }
         public string LicenseNumber { get; set; } = string.Empty;
         public int ClinicId { get; set; }
+
+        public List<CreateVeterinarianAvailabilityDto> Availabilities { get; set; } = new();
     }
 
     public class UpdateVeterinarianDto
     {
         public int Id { get; set; }
-        public string Name { get; set; } = null!;
-        public string Surname { get; set; } = null!;
+
+        public string Name { get; set; } = string.Empty;
+        public string Surname { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string? PhoneNumber { get; set; }
+
         public int ProfessionId { get; set; }
-        public string LicenseNumber { get; set; } = null!;
+        public string LicenseNumber { get; set; } = string.Empty;
         public int ClinicId { get; set; }
+
+        public List<UpdateVeterinarianAvailabilityDto> Availabilities { get; set; } = new();
     }
 }
