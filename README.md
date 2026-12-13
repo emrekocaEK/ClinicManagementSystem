@@ -1,9 +1,8 @@
 # ClinicManagement – Veteriner Kliniği Yönetim Sistemi
 
-**Öğrenci Numarası:** [ÖĞRENCİ NUMARASI]  
-**Ad Soyad:** [AD SOYAD]  
-**Ders Grubu:** [DERS GRUBU]  
-**GitHub Deposu:** [GITHUB REPOSITORY URL]
+**Öğrenci Numarası:** B241210375  
+**Ad Soyad:** Emre Koca  
+**Ders Grubu:** 1. Öğretim B grubu Ahmet Şanslı 
 
 ---
 
@@ -565,17 +564,26 @@ API geliştirilirken:
 
 esas alınmıştır.
 
-## 8.1. API Endpoint Listesi
+## 8.1. MCP Server Endpoint Listesi
 
-Aşağıdaki tablo gerçek Controller ve Route tanımlarına göre doldurulmalıdır.
+MCP sunucusu, Streamable HTTP transport kullanarak tek bir endpoint üzerinden hizmet vermektedir.
 
 | HTTP Method | Endpoint | Açıklama |
 |---|---|---|
-| GET | `[GERÇEK ENDPOINT]` | Kayıtları listeleme |
-| GET | `[GERÇEK ENDPOINT/{id}]` | ID üzerinden kayıt getirme |
-| POST | `[GERÇEK ENDPOINT]` | Yeni kayıt oluşturma |
-| PUT | `[GERÇEK ENDPOINT/{id}]` | Kayıt güncelleme |
-| DELETE | `[GERÇEK ENDPOINT/{id}]` | Kayıt silme |
+| POST | `/mcp` | MCP sunucusuna araç çağrısı gönderme |
+| GET | `/mcp` | Streamable HTTP üzerinden sunucu iletişimi |
+| DELETE | `/mcp` | MCP oturumunu sonlandırma |
+
+## 8.1.1 MCP Tool Listesi
+
+| Tool Name | İşlem Türü | Açıklama |
+|---|---|---|
+| `klinik_hizmetleri` | Read | Kayıtlı klinikleri ve sundukları aktif hizmetleri listeler. |
+| `uygun_saatler` | Read | Seçilen klinik ve hizmet için uygun veterinerleri ve randevu saatlerini getirir. |
+| `randevu_olustur` | Write | Uygun bir veterinere randevu talebi oluşturur. |
+| `veteriner_ile_randevu_olustur` | Write | Belirtilen veterinere randevu talebi oluşturur. |
+
+**MCP Server Address:** `https://localhost:7216/mcp`
 
 ## 8.2. Örnek API İsteği
 
@@ -625,7 +633,7 @@ Gerçek API çağrısından alınan başarılı yanıt aşağıdaki alana eklenm
 **HTTP Status Code:** `[GERÇEK STATUS CODE]`
 
 ```json
-[API'DEN ALINAN GERÇEK RESPONSE]
+[{"id":16,"animalName":"Fox","veterinarianName":"Elif Çelik","serviceName":"Genel Muayene","startAt":"2026-12-17T06:00:00Z","endAt":"2026-12-17T06:30:00Z","priceAtBooking":750,"state":"Pending"}]
 ```
 
 ## 8.4. API Ekran Görüntüsü
@@ -860,5 +868,3 @@ Bu proje ile ASP.NET Core MVC, Entity Framework Core, PostgreSQL, REST API, katm
 **Veritabanı:** PostgreSQL  
 **Yapay Zekâ:** Gemini API  
 **Araç Entegrasyonu:** Model Context Protocol (MCP)
-
-**GitHub:** [GITHUB REPOSITORY URL]
